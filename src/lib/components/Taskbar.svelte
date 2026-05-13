@@ -33,7 +33,7 @@
 
   const navItems: { id: string; href: string; icon: string; label: string }[] = [
     { id: 'notes',  href: '/notes',  icon: '/icons/notes.svg',  label: 'Notes'  },
-    { id: 'photos', href: '/photos', icon: '/icons/photos.svg', label: 'Photos' },
+    { id: 'photos', href: '/media', icon: '/icons/photos.svg', label: 'Media' },
     { id: 'home',   href: '/',       icon: '',                   label: 'Home'   },
     { id: 'music',  href: '/music',  icon: '/icons/music.svg',  label: 'Music'  },
     { id: 'tools',  href: '/tools',  icon: '/icons/tools.svg',  label: 'Tools'  },
@@ -144,14 +144,14 @@
     font-family: 'Lexend', sans-serif;
     font-size: 11px;
     font-weight: 300;
-    color: rgba(255, 255, 255, 0.7);
+    color: rgba(255, 255, 255, 0.95);
     white-space: nowrap;
     transition: color 300ms ease;
   }
 
   /* When an app page is open, text goes dark to read against white bg */
   .on-page .side span {
-    color: rgba(0, 0, 0, 0.55);
+    color: rgba(0, 0, 0, 0.82);
   }
 
   .right {

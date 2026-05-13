@@ -54,9 +54,6 @@
   <div class="body">
     {@render children()}
   </div>
-
-  <!-- Bottom fade: content dissolves before the taskbar -->
-  <div class="bottom-fade" aria-hidden="true"></div>
 </div>
 
 <style>
@@ -143,13 +140,10 @@
     flex: 1;
     overflow-y: scroll;
     overflow-x: hidden;
-    /* Reserve scrollbar gutter so content width never shifts */
     scrollbar-gutter: stable;
-    /* Padding so last content clears the taskbar + gradient */
     padding-bottom: calc(var(--taskbar-height) + var(--taskbar-margin) * 2 + 64px);
   }
 
-  /* Webkit scrollbar — thin, subtle, matches white bg */
   .body::-webkit-scrollbar { width: 6px; }
   .body::-webkit-scrollbar-track { background: transparent; }
   .body::-webkit-scrollbar-thumb {
@@ -157,24 +151,5 @@
     border-radius: 3px;
   }
   .body::-webkit-scrollbar-thumb:hover { background: rgba(0, 0, 0, 0.32); }
-
-  /* Firefox */
   .body { scrollbar-width: thin; scrollbar-color: rgba(0,0,0,0.18) transparent; }
-
-  /* ── Bottom fade ──────────────────────────────────────────────────── */
-  .bottom-fade {
-    position: fixed;
-    bottom: 0;
-    left: 0;
-    right: 0;
-    height: calc(var(--taskbar-height) + var(--taskbar-margin) * 2 + 80px);
-    background: linear-gradient(
-      to top,
-      rgba(255, 255, 255, 0.95) 0%,
-      rgba(255, 255, 255, 0.80) 35%,
-      rgba(255, 255, 255, 0) 100%
-    );
-    pointer-events: none;
-    z-index: 1;
-  }
 </style>
