@@ -16,6 +16,7 @@ const languages = [
 
 /** @type {import('mdsvex').MdsvexOptions} */
 export const mdsvexOptions = {
+	// @ts-expect-error remark plugin Transformer<Node,Node> vs Root type mismatch — pre-existing compat issue
 	remarkPlugins: [remarkBreaks, remarkGfm],
 	highlight: {
 	  highlighter: async (code, lang = 'text') => {
@@ -34,6 +35,7 @@ export const mdsvexOptions = {
 
 /** @type {import('@sveltejs/kit').Config} */
 const config = {
+	// @ts-expect-error mdsvex 0.11.x Preprocessor type doesn't exactly match PreprocessorGroup — known compat issue
 	preprocess: [vitePreprocess(), mdsvex(mdsvexOptions)],
 
 	kit: {
