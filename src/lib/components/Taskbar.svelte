@@ -62,7 +62,22 @@
         aria-label={item.label}
       >
         {#if item.id === 'home'}
-          <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="7" fill="white"/></svg>
+          <svg class="home-orb" width="22" height="22" viewBox="0 0 22 22" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <defs>
+              <radialGradient id="orb-body" cx="42%" cy="38%" r="58%">
+                <stop offset="0%" stop-color="rgba(255,255,255,0.92)"/>
+                <stop offset="60%" stop-color="rgba(220,235,255,0.55)"/>
+                <stop offset="100%" stop-color="rgba(180,210,255,0.25)"/>
+              </radialGradient>
+              <radialGradient id="orb-shine" cx="38%" cy="28%" r="38%">
+                <stop offset="0%" stop-color="rgba(255,255,255,0.85)"/>
+                <stop offset="100%" stop-color="rgba(255,255,255,0)"/>
+              </radialGradient>
+            </defs>
+            <circle cx="11" cy="11" r="10" fill="url(#orb-body)"/>
+            <circle cx="11" cy="11" r="10" fill="url(#orb-shine)"/>
+            <circle cx="11" cy="11" r="10" fill="none" stroke="rgba(255,255,255,0.55)" stroke-width="0.8"/>
+          </svg>
         {:else}
           <img src={item.icon} alt={item.label} width="24" height="24" />
         {/if}

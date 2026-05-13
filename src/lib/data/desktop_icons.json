@@ -20,34 +20,6 @@
     ]
   },
   {
-    "id": "instagram",
-    "type": "list-folder",
-    "icon": "/icons/instagram.svg",
-    "label": "Instagram",
-    "children": [
-      {
-        "icon": "/icons/instagram.svg",
-        "title": "@cezar.ique",
-        "subtitle": "Personal",
-        "url": "https://instagram.com/cezar.ique"
-      }
-    ]
-  },
-  {
-    "id": "youtube",
-    "type": "list-folder",
-    "icon": "/icons/youtube.svg",
-    "label": "YouTube",
-    "children": [
-      {
-        "icon": "/icons/youtube.svg",
-        "title": "@graphic_design",
-        "subtitle": "Design channel",
-        "url": "https://www.youtube.com/@graphic_design"
-      }
-    ]
-  },
-  {
     "id": "notes",
     "type": "simple",
     "icon": "/icons/notes.svg",
@@ -82,6 +54,34 @@
     "label": "Mail",
     "target": "mailto:tiniu@ceza.ro",
     "external": true
+  },
+  {
+    "id": "instagram",
+    "type": "list-folder",
+    "icon": "/icons/instagram.svg",
+    "label": "Instagram",
+    "children": [
+      {
+        "icon": "/icons/instagram.svg",
+        "title": "@cezar.ique",
+        "subtitle": "Personal",
+        "url": "https://instagram.com/cezar.ique"
+      }
+    ]
+  },
+  {
+    "id": "youtube",
+    "type": "list-folder",
+    "icon": "/icons/youtube.svg",
+    "label": "YouTube",
+    "children": [
+      {
+        "icon": "/icons/youtube.svg",
+        "title": "@graphic_design",
+        "subtitle": "Design channel",
+        "url": "https://www.youtube.com/@graphic_design"
+      }
+    ]
   },
   {
     "id": "github",

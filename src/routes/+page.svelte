@@ -66,9 +66,11 @@
     grid-auto-columns: 80px;
     /* Left-aligned: grid is only as wide as its columns */
     width: fit-content;
-    height: calc(100dvh - var(--taskbar-height, 60px) - var(--taskbar-margin, 8px) - 12px);
+    /* Fill the remaining flex space inside .desktop — avoids hardcoded height calc */
+    flex: 1;
+    min-height: 0;
     gap: 8px 8px;
-    padding: 8px;
+    padding: 0;
     overflow: hidden;
   }
 

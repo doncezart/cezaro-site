@@ -17,13 +17,6 @@
 
   const isOpen = $derived(page.state.openFolder === icon.id);
 
-  // List-folder with exactly 1 child → direct external link
-  const singleTarget = $derived(
-    icon.type === 'list-folder' && icon.children.length === 1
-      ? icon.children[0].url
-      : null
-  );
-
   const childCount = $derived(
     icon.type === 'list-folder' ? icon.children.length : 0
   );
@@ -83,20 +76,7 @@
     <GridFolderOverlay id={icon.id} label={icon.label} children={icon.children} onclose={closeFolder} />
   {/if}
 
-<!-- List folder — single child → direct external link -->
-{:else if icon.type === 'list-folder' && singleTarget}
-  <a href={singleTarget} class="cell" target="_blank" rel="noopener noreferrer" aria-label={icon.label}>
-    <div class="icon-wrap">
-      <img src={icon.icon} alt="" class="icon-img" />
-      <svg class="ext-badge" viewBox="0 0 10 10" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-        <rect width="10" height="10" rx="2" fill="rgba(0,0,0,0.65)"/>
-        <path d="M2.5 7.5 L7 3 M4.5 3 H7 V5.5" stroke="white" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-      </svg>
-    </div>
-    <span class="label">{splitLabel(icon.label)}</span>
-  </a>
-
-<!-- List folder — multiple children → count badge, overlay -->
+<!-- List folder → count badge, overlay (always) -->
 {:else if icon.type === 'list-folder'}
   <button class="cell" onclick={openFolder} aria-label="Open {icon.label}" aria-expanded={isOpen}>
     <div class="icon-wrap">
@@ -155,8 +135,8 @@
 
   .count-badge {
     position: absolute;
-    top: -4px;
-    right: -6px;
+    bottom: -4px;
+    right: -4px;
     background: #ff3b30;
     color: white;
     font-family: 'Lexend', sans-serif;
