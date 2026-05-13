@@ -1,29 +1,29 @@
 [
   {
-    "1920": "wallpapers/weisz_kubincan_winter_landscape_1920.webp",
-    "2560": "wallpapers/weisz_kubincan_winter_landscape_2560.webp",
-    "3840": "wallpapers/weisz_kubincan_winter_landscape_3840.webp",
-    "title": "Winter Landscape",
-    "author": "Weisz-Kubínčan, Arnold Peter",
-    "url": "https://unsplash.com/photos/a-painting-of-a-landscape-with-mountains-in-the-background-LaUFJjDyg88",
-    "blurDataUrl": "data:image/webp;base64,UklGRjIAAABXRUJQVlA4ICYAAADQAQCdASoIAAQABUB8JYwC7AEPBFNuwADKP844fDsXpnoxQ6gAAA=="
+    "1920": "wallpapers/fakurian_aurora_1920.webp",
+    "2560": "wallpapers/fakurian_aurora_2560.webp",
+    "3840": "wallpapers/fakurian_aurora_3840.webp",
+    "title": "Aurora",
+    "author": "Fakurian Design",
+    "url": "https://unsplash.com/photos/blue-red-and-yellow-abstract-painting-c2f4c699c52e",
+    "blurDataUrl": "data:image/webp;base64,UklGRkgAAABXRUJQVlA4IDwAAACwAQCdASoIAAUABUB8JbACdADZkL0AAP7sgl0DijUtQTvENqvuR7B+/NNYMWsLeLUob5/Z817VPPr8AAA="
   },
   {
-    "1920": "wallpapers/joshua_earle_snowy_mountain_1920.webp",
-    "2560": "wallpapers/joshua_earle_snowy_mountain_2560.webp",
-    "3840": "wallpapers/joshua_earle_snowy_mountain_3840.webp",
-    "title": "Snowy Mountain",
-    "author": "Joshua Earle",
-    "url": "https://unsplash.com/photos/a-person-standing-on-top-of-a-snow-covered-mountain-Q_4UfP04CLc",
-    "blurDataUrl": "data:image/webp;base64,UklGRjgAAABXRUJQVlA4ICwAAACwAQCdASoIAAQABUB8JQBOgB6QNkwAAPuIMwhmWF1yTenAh7TkuEtIggAAAA=="
+    "1920": "wallpapers/fakurian_gradient_1920.webp",
+    "2560": "wallpapers/fakurian_gradient_2560.webp",
+    "3840": "wallpapers/fakurian_gradient_3840.webp",
+    "title": "Gradient",
+    "author": "Fakurian Design",
+    "url": "https://unsplash.com/photos/multicolored-wallpaper-9e396f3cc809",
+    "blurDataUrl": "data:image/webp;base64,UklGRkAAAABXRUJQVlA4IDQAAACwAQCdASoIAAUABUB8JbACdAEOI+oAAP5rmswRNFFwZWBGavlq/GDmm4UYL2MdqStKCsAA"
   },
   {
-    "1920": "wallpapers/adam_borkowski_intersection_in_warsaw_poland_1920.webp",
-    "2560": "wallpapers/adam_borkowski_intersection_in_warsaw_poland_2560.webp",
-    "3840": "wallpapers/adam_borkowski_intersection_in_warsaw_poland_3840.webp",
-    "title": "Intersection in Warsaw, Poland",
-    "author": "Adam Borkowski",
-    "url": "https://www.pexels.com/photo/landscape-photography-of-an-intersection-in-warsaw-poland-12301613/",
-    "blurDataUrl": "data:image/webp;base64,UklGRjAAAABXRUJQVlA4ICQAAACwAQCdASoIAAQABUB8JZwAAp1UnCAAAP7p7zbmxtQc+V3CAAA="
+    "1920": "wallpapers/jr_korpa_purple_1920.webp",
+    "2560": "wallpapers/jr_korpa_purple_2560.webp",
+    "3840": "wallpapers/jr_korpa_purple_3840.webp",
+    "title": "Purple Haze",
+    "author": "Jr Korpa",
+    "url": "https://unsplash.com/photos/pink-purple-and-blue-abstract-art-33bd709cbe85",
+    "blurDataUrl": "data:image/webp;base64,UklGRjgAAABXRUJQVlA4ICwAAACwAQCdASoIAAYABUB8JagCdACvWuAAAP6/XzPNilXl8ZbfbA2uC56s08tgAA=="
   }
 ]

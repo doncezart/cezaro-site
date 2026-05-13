@@ -6,6 +6,8 @@ export type SimpleIcon = {
   badge?: number;
   target: string;       // internal route or external URL
   external?: boolean;   // if true, opens in _blank
+  bgColor?: string;     // tile background color
+  iconColor?: string;   // icon tint override (defaults to white)
 };
 
 export type GridFolderIcon = {
@@ -14,6 +16,7 @@ export type GridFolderIcon = {
   icon: string;
   label: string;
   badge?: number;
+  bgColor?: string;
   children: SimpleIcon[];
 };
 
@@ -30,6 +33,7 @@ export type ListFolderIcon = {
   icon: string;
   label: string;
   badge?: number;
+  bgColor?: string;
   children: ListFolderItem[];
 };
 

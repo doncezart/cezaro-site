@@ -76,21 +76,14 @@
     {/if}
   </div>
 
-  <!-- Right: clock + debug -->
+  <!-- Right: clock -->
   <div class="side right" aria-hidden="true">
-    <button class="debug-btn" onclick={toggleDebug} aria-label="Toggle debug mode">
-      <img src="/icons/bug.svg" alt="Debug" width="16" height="16" />
-    </button>
     <span>{hours}:{minutes} {meridiem}</span>
     <span>{dateStr}</span>
   </div>
 </nav>
 
 <style>
-  :global(*[style*="--debug-color"]) {
-    box-shadow: inset 0 0 0 2px var(--debug-color) !important;
-  }
-
   .taskbar {
     position: fixed;
     bottom: var(--taskbar-margin);
@@ -213,27 +206,13 @@
     opacity: 1;
   }
 
-  .debug-btn {
-    background: none;
-    border: none;
-    padding: 4px;
-    cursor: pointer;
-    opacity: 0.5;
-    transition: opacity 150ms ease;
-  }
-
-  .debug-btn:hover {
-    opacity: 1;
-  }
-
   @media (max-width: 640px) {
     .taskbar {
       display: flex;
     }
 
     .side.left,
-    .side.right,
-    .debug-btn {
+    .side.right {
       display: none;
     }
 

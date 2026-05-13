@@ -4,28 +4,32 @@
     "type": "simple",
     "icon": "/icons/notes.svg",
     "label": "Notes",
-    "target": "/notes"
+    "target": "/notes",
+    "bgColor": "#2C7BE5"
   },
   {
     "id": "photos",
     "type": "simple",
     "icon": "/icons/photos.svg",
     "label": "Photos",
-    "target": "/photos"
+    "target": "/photos",
+    "bgColor": "#FF9500"
   },
   {
     "id": "music",
     "type": "simple",
     "icon": "/icons/music.svg",
     "label": "Music",
-    "target": "/music"
+    "target": "/music",
+    "bgColor": "#FC3C44"
   },
   {
     "id": "tools",
     "type": "simple",
     "icon": "/icons/tools.svg",
     "label": "Tools",
-    "target": "/tools"
+    "target": "/tools",
+    "bgColor": "#636366"
   },
   {
     "id": "email",
@@ -33,25 +37,98 @@
     "icon": "/icons/mail.svg",
     "label": "tiniu@ceza.ro",
     "target": "mailto:tiniu@ceza.ro",
-    "external": true
+    "external": true,
+    "bgColor": "#1A73E8"
   },
   {
-    "id": "socials",
-    "type": "grid-folder",
-    "icon": "/icons/folder.svg",
-    "label": "Socials",
-    "badge": 10,
-    "children": [
-      { "id": "instagram", "type": "simple", "icon": "/icons/instagram.svg", "label": "@cezar.ique", "target": "https://instagram.com/cezar.ique", "external": true },
-      { "id": "github", "type": "simple", "icon": "/icons/github.svg", "label": "@doncezart", "target": "https://github.com/doncezart", "external": true },
-      { "id": "discord", "type": "simple", "icon": "/icons/discord.svg", "label": "@doncezart", "target": "https://discordapp.com/users/462052434563563522/", "external": true },
-      { "id": "tiktok", "type": "simple", "icon": "/icons/tiktok.svg", "label": "@cezar.ique", "target": "https://www.tiktok.com/@cezar.ique", "external": true },
-      { "id": "facebook", "type": "simple", "icon": "/icons/facebook.svg", "label": "@doncezarr", "target": "https://www.facebook.com/doncezarr", "external": true },
-      { "id": "steam", "type": "simple", "icon": "/icons/steam.svg", "label": "@doncezar", "target": "https://steamcommunity.com/id/doncezar", "external": true },
-      { "id": "pinterest", "type": "simple", "icon": "/icons/pinterest.svg", "label": "@goldieczr", "target": "https://pinterest.com/goldieczr", "external": true },
-      { "id": "snapchat", "type": "simple", "icon": "/icons/snapchat.svg", "label": "@parfumulafemei", "target": "https://snapchat.com/add/parfumulafemei", "external": true },
-      { "id": "tumblr", "type": "simple", "icon": "/icons/tumblr.svg", "label": "@fides-et-honor", "target": "https://fides-et-honor.tumblr.com", "external": true },
-      { "id": "youtube-graphic", "type": "simple", "icon": "/icons/youtube.svg", "label": "@graphic_design", "target": "https://www.youtube.com/@graphic_design", "external": true }
-    ]
+    "id": "instagram",
+    "type": "simple",
+    "icon": "/icons/instagram.svg",
+    "label": "@cezar.ique",
+    "target": "https://instagram.com/cezar.ique",
+    "external": true,
+    "bgColor": "#E1306C"
+  },
+  {
+    "id": "github",
+    "type": "simple",
+    "icon": "/icons/github.svg",
+    "label": "@doncezart",
+    "target": "https://github.com/doncezart",
+    "external": true,
+    "bgColor": "#161B22"
+  },
+  {
+    "id": "discord",
+    "type": "simple",
+    "icon": "/icons/discord.svg",
+    "label": "@doncezart",
+    "target": "https://discordapp.com/users/462052434563563522/",
+    "external": true,
+    "bgColor": "#5865F2"
+  },
+  {
+    "id": "tiktok",
+    "type": "simple",
+    "icon": "/icons/tiktok.svg",
+    "label": "@cezar.ique",
+    "target": "https://www.tiktok.com/@cezar.ique",
+    "external": true,
+    "bgColor": "#010101"
+  },
+  {
+    "id": "facebook",
+    "type": "simple",
+    "icon": "/icons/facebook.svg",
+    "label": "@doncezarr",
+    "target": "https://www.facebook.com/doncezarr",
+    "external": true,
+    "bgColor": "#1877F2"
+  },
+  {
+    "id": "steam",
+    "type": "simple",
+    "icon": "/icons/steam.svg",
+    "label": "@doncezar",
+    "target": "https://steamcommunity.com/id/doncezar",
+    "external": true,
+    "bgColor": "#1B2838"
+  },
+  {
+    "id": "pinterest",
+    "type": "simple",
+    "icon": "/icons/pinterest.svg",
+    "label": "@goldieczr",
+    "target": "https://pinterest.com/goldieczr",
+    "external": true,
+    "bgColor": "#E60023"
+  },
+  {
+    "id": "snapchat",
+    "type": "simple",
+    "icon": "/icons/snapchat.svg",
+    "label": "@parfumulafemei",
+    "target": "https://snapchat.com/add/parfumulafemei",
+    "external": true,
+    "bgColor": "#FFFC00",
+    "iconColor": "#000000"
+  },
+  {
+    "id": "tumblr",
+    "type": "simple",
+    "icon": "/icons/tumblr.svg",
+    "label": "@fides-et-honor",
+    "target": "https://fides-et-honor.tumblr.com",
+    "external": true,
+    "bgColor": "#35465C"
+  },
+  {
+    "id": "youtube",
+    "type": "simple",
+    "icon": "/icons/youtube.svg",
+    "label": "@graphic_design",
+    "target": "https://www.youtube.com/@graphic_design",
+    "external": true,
+    "bgColor": "#FF0000"
   }
 ]

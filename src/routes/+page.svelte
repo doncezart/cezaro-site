@@ -43,15 +43,19 @@
     height: 100%;
     display: flex;
     flex-direction: column;
-    padding: 16px;
+    padding: 12px;
   }
 
   .icon-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, 80px);
-    gap: 8px;
+    display: flex;
+    flex-direction: column;
+    flex-wrap: wrap;
+    align-content: flex-start;
+    gap: 4px;
+    /* Fill available height above taskbar */
+    height: calc(100vh - var(--taskbar-height) - var(--taskbar-margin) * 2 - 40px);
+    max-height: 100%;
     width: fit-content;
-    max-width: calc(100vw - 32px);
   }
 
   .credits {
@@ -76,9 +80,10 @@
   /* Mobile: icon grid fills screen like iOS launcher */
   @media (max-width: 640px) {
     .icon-grid {
-      grid-template-columns: repeat(4, 1fr);
+      flex-direction: row;
+      flex-wrap: wrap;
+      height: auto;
       width: 100%;
-      max-width: 100%;
     }
   }
 </style>

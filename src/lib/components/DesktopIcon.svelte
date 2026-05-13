@@ -28,8 +28,8 @@
       rel="noopener noreferrer"
       aria-label={icon.label}
     >
-      <div class="icon-wrap">
-        <img src={icon.icon} alt={icon.label} class="icon-img" />
+      <div class="icon-wrap" style:background={icon.bgColor ?? 'rgba(255,255,255,0.15)'}>
+        <img src={icon.icon} alt={icon.label} class="icon-img" style:filter={icon.iconColor === '#000000' ? 'invert(1)' : undefined} />
         {#if icon.badge !== undefined}
           <span class="badge" aria-label="{icon.badge} items">{icon.badge}</span>
         {/if}
@@ -38,7 +38,7 @@
     </a>
   {:else}
     <a href={icon.target} class="cell" aria-label={icon.label}>
-      <div class="icon-wrap">
+      <div class="icon-wrap" style:background={icon.bgColor ?? 'rgba(255,255,255,0.15)'}>
         <img src={icon.icon} alt={icon.label} class="icon-img" />
         {#if icon.badge !== undefined}
           <span class="badge" aria-label="{icon.badge} items">{icon.badge}</span>
@@ -51,7 +51,7 @@
 <!-- Grid folder -->
 {:else if icon.type === 'grid-folder'}
   <button class="cell" onclick={openFolder} aria-label="Open {icon.label} folder" aria-expanded={isOpen}>
-    <div class="icon-wrap">
+    <div class="icon-wrap" style:background={icon.bgColor ?? 'rgba(255,255,255,0.15)'}>
       <img src={icon.icon} alt={icon.label} class="icon-img" />
       {#if icon.badge !== undefined}
         <span class="badge" aria-label="{icon.badge} items">{icon.badge}</span>
@@ -72,7 +72,7 @@
 <!-- List folder -->
 {:else if icon.type === 'list-folder'}
   <button class="cell" onclick={openFolder} aria-label="Open {icon.label} folder" aria-expanded={isOpen}>
-    <div class="icon-wrap">
+    <div class="icon-wrap" style:background={icon.bgColor ?? 'rgba(255,255,255,0.15)'}>
       <img src={icon.icon} alt={icon.label} class="icon-img" />
       {#if icon.badge !== undefined}
         <span class="badge" aria-label="{icon.badge} items">{icon.badge}</span>
@@ -96,38 +96,42 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 6px;
-    width: 80px;
-    padding: 8px 4px;
-    border-radius: 12px;
+    gap: 5px;
+    width: 64px;
+    padding: 6px 2px;
+    border-radius: 10px;
     background: none;
     border: none;
     cursor: pointer;
     text-decoration: none;
-    transition: background 150ms ease;
+    transition: transform 200ms var(--ease-spring), background 150ms ease;
     -webkit-tap-highlight-color: transparent;
   }
 
   .cell:hover {
-    background: rgba(255, 255, 255, 0.12);
+    transform: scale(1.08);
   }
 
   .cell:active {
-    background: rgba(255, 255, 255, 0.2);
-    transform: scale(0.95);
+    transform: scale(0.93);
   }
 
   .icon-wrap {
     position: relative;
-    width: 64px;
-    height: 64px;
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
   }
 
   .icon-img {
-    width: 64px;
-    height: 64px;
-    border-radius: 14px;
+    width: 26px;
+    height: 26px;
     display: block;
+    object-fit: contain;
   }
 
   .badge {
@@ -137,11 +141,11 @@
     background: #ff3b30;
     color: white;
     font-family: 'Lexend', sans-serif;
-    font-size: 10px;
+    font-size: 9px;
     font-weight: 600;
-    min-width: 18px;
-    height: 18px;
-    border-radius: 9px;
+    min-width: 16px;
+    height: 16px;
+    border-radius: 8px;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -151,13 +155,18 @@
 
   .label {
     font-family: 'Lexend', sans-serif;
-    font-size: 11px;
+    font-size: 10px;
     font-weight: 300;
     color: white;
     text-align: center;
-    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.8);
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
     line-height: 1.3;
     word-break: break-word;
-    max-width: 72px;
+    max-width: 60px;
+    overflow: hidden;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    -webkit-box-orient: vertical;
   }
 </style>
