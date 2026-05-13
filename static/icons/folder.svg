@@ -1,14 +1,14 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="60" height="60" viewBox="0 0 60 60">
   <defs>
     <linearGradient id="fg" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#42A5F5"/>
-      <stop offset="1" stop-color="#1565C0"/>
+      <stop offset="0" stop-color="#FFD60A"/>
+      <stop offset="1" stop-color="#FF9F0A"/>
     </linearGradient>
   </defs>
   <!-- folder back -->
   <rect x="5" y="22" width="50" height="32" rx="5" fill="url(#fg)" opacity="0.85"/>
   <!-- folder tab -->
-  <path d="M5 22 L5 18 Q5 15 8 15 L22 15 Q26 15 28 18 L30 22 Z" fill="#1976D2"/>
+  <path d="M5 22 L5 18 Q5 15 8 15 L22 15 Q26 15 28 18 L30 22 Z" fill="#FFB300"/>
   <!-- folder front -->
   <rect x="5" y="22" width="50" height="32" rx="5" fill="url(#fg)"/>
 </svg>

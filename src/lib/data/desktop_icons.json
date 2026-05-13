@@ -104,28 +104,46 @@
     "external": true
   },
   {
-    "id": "more",
+    "id": "pinterest",
+    "type": "simple",
+    "icon": "/icons/pinterest.svg",
+    "label": "Pinterest",
+    "target": "https://pinterest.com/goldieczr",
+    "external": true
+  },
+  {
+    "id": "snapchat",
+    "type": "simple",
+    "icon": "/icons/snapchat.svg",
+    "label": "Snapchat",
+    "target": "https://snapchat.com/add/parfumulafemei",
+    "external": true
+  },
+  {
+    "id": "tumblr",
+    "type": "simple",
+    "icon": "/icons/tumblr.svg",
+    "label": "Tumblr",
+    "target": "https://fides-et-honor.tumblr.com",
+    "external": true
+  },
+  {
+    "id": "business",
     "type": "list-folder",
     "icon": "/icons/folder.svg",
-    "label": "More",
+    "label": "Business",
     "children": [
       {
-        "icon": "/icons/pinterest.svg",
-        "title": "Pinterest",
-        "subtitle": "@goldieczr",
-        "url": "https://pinterest.com/goldieczr"
+        "icon": "/icons/folder.svg",
+        "title": "DONCEZART",
+        "subtitle": "doncez.art",
+        "url": "https://doncez.art"
       },
       {
-        "icon": "/icons/snapchat.svg",
-        "title": "Snapchat",
-        "subtitle": "@parfumulafemei",
-        "url": "https://snapchat.com/add/parfumulafemei"
-      },
-      {
-        "icon": "/icons/tumblr.svg",
-        "title": "Tumblr",
-        "subtitle": "@fides-et-honor",
-        "url": "https://fides-et-honor.tumblr.com"
+        "icon": "/icons/folder.svg",
+        "title": "DesignerulTau",
+        "subtitle": "designerultau.ro",
+        "url": "https://designerultau.ro"
       }
     ]
   }
