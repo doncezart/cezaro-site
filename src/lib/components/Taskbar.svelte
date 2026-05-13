@@ -43,9 +43,12 @@
     if (href === '/') return page.url.pathname === '/';
     return page.url.pathname.startsWith(href);
   }
+
+  // True when an app page is open (not the desktop home)
+  const onPage = $derived(page.url.pathname !== '/');
 </script>
 
-<nav class="taskbar glass" aria-label="App dock">
+<nav class="taskbar glass" class:on-page={onPage} aria-label="App dock">
   <!-- Left: owner name -->
   <div class="side left" aria-hidden="true">
     <span>Ținiu</span>
@@ -143,6 +146,12 @@
     font-weight: 300;
     color: rgba(255, 255, 255, 0.7);
     white-space: nowrap;
+    transition: color 300ms ease;
+  }
+
+  /* When an app page is open, text goes dark to read against white bg */
+  .on-page .side span {
+    color: rgba(0, 0, 0, 0.55);
   }
 
   .right {

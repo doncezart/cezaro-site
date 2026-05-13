@@ -54,6 +54,13 @@
     display: flex;
     flex-direction: column;
     padding: 12px;
+    /* Fade in when arriving home from a page */
+    animation: desktop-in 280ms var(--ease-out) both;
+  }
+
+  @keyframes desktop-in {
+    from { opacity: 0; transform: scale(0.98); }
+    to   { opacity: 1; transform: scale(1); }
   }
 
   .icon-grid {

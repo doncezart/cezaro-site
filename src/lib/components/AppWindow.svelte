@@ -16,12 +16,23 @@
 
   let isClosing = $state(false);
 
-  // Hold navigation for 200ms to let the close animation play
-  onNavigate(() => {
-    return new Promise<void>(resolve => {
-      isClosing = true;
-      setTimeout(resolve, 200);
-    });
+  onNavigate((nav) => {
+    const from = nav.from?.url.pathname ?? '/';
+    const to   = nav.to?.url.pathname   ?? '/';
+
+    // Same URL — do nothing (prevents disappear-without-close bug)
+    if (from === to) return;
+
+    // Going home — play close animation then allow navigation
+    if (to === '/') {
+      return new Promise<void>(resolve => {
+        isClosing = true;
+        setTimeout(resolve, 220);
+      });
+    }
+
+    // Page-to-page — navigate instantly, no delay (prevents wallpaper flash)
+    return;
   });
 
   function close() {
@@ -111,12 +122,14 @@
     height: 30px;
     border-radius: 50%;
     color: rgba(0, 0, 0, 0.55);
-    font-size: 13px;
+    font-size: 12px;
+    line-height: 1;
     cursor: pointer;
     transition: background 150ms ease, color 150ms ease;
     display: flex;
     align-items: center;
     justify-content: center;
+    padding: 0;
     flex-shrink: 0;
   }
 
@@ -128,11 +141,25 @@
   /* ── Content body ─────────────────────────────────────────────────── */
   .body {
     flex: 1;
-    overflow-y: auto;
+    overflow-y: scroll;
     overflow-x: hidden;
+    /* Reserve scrollbar gutter so content width never shifts */
+    scrollbar-gutter: stable;
     /* Padding so last content clears the taskbar + gradient */
     padding-bottom: calc(var(--taskbar-height) + var(--taskbar-margin) * 2 + 64px);
   }
+
+  /* Webkit scrollbar — thin, subtle, matches white bg */
+  .body::-webkit-scrollbar { width: 6px; }
+  .body::-webkit-scrollbar-track { background: transparent; }
+  .body::-webkit-scrollbar-thumb {
+    background: rgba(0, 0, 0, 0.18);
+    border-radius: 3px;
+  }
+  .body::-webkit-scrollbar-thumb:hover { background: rgba(0, 0, 0, 0.32); }
+
+  /* Firefox */
+  .body { scrollbar-width: thin; scrollbar-color: rgba(0,0,0,0.18) transparent; }
 
   /* ── Bottom fade ──────────────────────────────────────────────────── */
   .bottom-fade {
