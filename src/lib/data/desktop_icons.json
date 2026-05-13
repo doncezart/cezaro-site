@@ -1,0 +1,57 @@
+[
+  {
+    "id": "notes",
+    "type": "simple",
+    "icon": "/icons/notes.svg",
+    "label": "Notes",
+    "target": "/notes"
+  },
+  {
+    "id": "photos",
+    "type": "simple",
+    "icon": "/icons/photos.svg",
+    "label": "Photos",
+    "target": "/photos"
+  },
+  {
+    "id": "music",
+    "type": "simple",
+    "icon": "/icons/music.svg",
+    "label": "Music",
+    "target": "/music"
+  },
+  {
+    "id": "tools",
+    "type": "simple",
+    "icon": "/icons/tools.svg",
+    "label": "Tools",
+    "target": "/tools"
+  },
+  {
+    "id": "email",
+    "type": "simple",
+    "icon": "/icons/mail.svg",
+    "label": "tiniu@ceza.ro",
+    "target": "mailto:tiniu@ceza.ro",
+    "external": true
+  },
+  {
+    "id": "socials",
+    "type": "grid-folder",
+    "icon": "/icons/folder.svg",
+    "label": "Socials",
+    "badge": 10,
+    "children": [
+      { "id": "instagram", "type": "simple", "icon": "/icons/instagram.svg", "label": "@cezar.ique", "target": "https://instagram.com/cezar.ique", "external": true },
+      { "id": "github", "type": "simple", "icon": "/icons/github.svg", "label": "@doncezart", "target": "https://github.com/doncezart", "external": true },
+      { "id": "discord", "type": "simple", "icon": "/icons/discord.svg", "label": "@doncezart", "target": "https://discordapp.com/users/462052434563563522/", "external": true },
+      { "id": "tiktok", "type": "simple", "icon": "/icons/tiktok.svg", "label": "@cezar.ique", "target": "https://www.tiktok.com/@cezar.ique", "external": true },
+      { "id": "facebook", "type": "simple", "icon": "/icons/facebook.svg", "label": "@doncezarr", "target": "https://www.facebook.com/doncezarr", "external": true },
+      { "id": "steam", "type": "simple", "icon": "/icons/steam.svg", "label": "@doncezar", "target": "https://steamcommunity.com/id/doncezar", "external": true },
+      { "id": "pinterest", "type": "simple", "icon": "/icons/pinterest.svg", "label": "@goldieczr", "target": "https://pinterest.com/goldieczr", "external": true },
+      { "id": "snapchat", "type": "simple", "icon": "/icons/snapchat.svg", "label": "@parfumulafemei", "target": "https://snapchat.com/add/parfumulafemei", "external": true },
+      { "id": "tumblr", "type": "simple", "icon": "/icons/tumblr.svg", "label": "@fides-et-honor", "target": "https://fides-et-honor.tumblr.com", "external": true },
+      { "id": "youtube-graphic", "type": "simple", "icon": "/icons/youtube.svg", "label": "@graphic_design", "target": "https://www.youtube.com/@graphic_design", "external": true }
+    ]
+  }
+]
