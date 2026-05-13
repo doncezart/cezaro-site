@@ -14,7 +14,8 @@
 		"db:start": "docker compose up",
 		"db:push": "drizzle-kit push",
 		"db:migrate": "drizzle-kit migrate",
-		"db:studio": "drizzle-kit studio"
+		"db:studio": "drizzle-kit studio",
+		"wallpapers:blur": "node scripts/generate-blur-hashes.js"
 	},
 	"devDependencies": {
 		"@eslint/compat": "^2.1.0",
@@ -30,6 +31,7 @@
 		"mdsvex": "^0.11.2",
 		"prettier": "^3.8.3",
 		"prettier-plugin-svelte": "^3.5.2",
+		"sharp": "^0.34.5",
 		"svelte": "^5.55.5",
 		"svelte-check": "^4.4.8",
 		"typescript": "^5.8.3",
