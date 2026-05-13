@@ -1,7 +1,7 @@
 import { redirect } from '@sveltejs/kit';
 import { eq, asc } from 'drizzle-orm';
 import { db } from '$lib/server/db';
-import { posts } from '$lib/server/db/schema';
+import { post as posts } from '$lib/server/db/schema';
 
 interface TreePost {
     slug: string;

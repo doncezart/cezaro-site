@@ -1,5 +1,5 @@
 import { db } from '$lib/server/db/index';
-import { posts } from '$lib/server/db/schema';
+import { post as posts } from '$lib/server/db/schema';
 import { eq, and } from 'drizzle-orm';
 import { error } from '@sveltejs/kit';
 import type { PageServerLoad } from './$types';

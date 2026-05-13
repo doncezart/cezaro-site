@@ -1,6 +1,6 @@
 import { eq, desc, and } from 'drizzle-orm';
 import { db } from '$lib/server/db';
-import { posts } from '$lib/server/db/schema';
+import { post as posts } from '$lib/server/db/schema';
 
 export async function load({ params }) {
     // Get featured posts
