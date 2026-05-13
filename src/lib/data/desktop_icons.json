@@ -10,14 +10,14 @@
     "id": "photos",
     "type": "simple",
     "icon": "/icons/photos.svg",
-    "label": "Photos",
+    "label": "Media",
     "target": "/photos"
   },
   {
     "id": "music",
     "type": "simple",
     "icon": "/icons/music.svg",
-    "label": "Music",
+    "label": "Playlists",
     "target": "/music"
   },
   {
@@ -31,7 +31,7 @@
     "id": "email",
     "type": "simple",
     "icon": "/icons/mail.svg",
-    "label": "tiniu@ceza.ro",
+    "label": "Mail",
     "target": "mailto:tiniu@ceza.ro",
     "external": true
   },
@@ -67,7 +67,7 @@
     "id": "github",
     "type": "simple",
     "icon": "/icons/github.svg",
-    "label": "@doncezart",
+    "label": "GitHub",
     "target": "https://github.com/doncezart",
     "external": true
   },
@@ -75,7 +75,7 @@
     "id": "discord",
     "type": "simple",
     "icon": "/icons/discord.svg",
-    "label": "@doncezart",
+    "label": "Discord",
     "target": "https://discordapp.com/users/462052434563563522/",
     "external": true
   },
@@ -83,7 +83,7 @@
     "id": "tiktok",
     "type": "simple",
     "icon": "/icons/tiktok.svg",
-    "label": "@cezar.ique",
+    "label": "TikTok",
     "target": "https://www.tiktok.com/@cezar.ique",
     "external": true
   },
@@ -91,7 +91,7 @@
     "id": "facebook",
     "type": "simple",
     "icon": "/icons/facebook.svg",
-    "label": "@doncezarr",
+    "label": "Facebook",
     "target": "https://www.facebook.com/doncezarr",
     "external": true
   },
@@ -99,7 +99,7 @@
     "id": "steam",
     "type": "simple",
     "icon": "/icons/steam.svg",
-    "label": "@doncezar",
+    "label": "Steam",
     "target": "https://steamcommunity.com/id/doncezar",
     "external": true
   },
@@ -111,20 +111,20 @@
     "children": [
       {
         "icon": "/icons/pinterest.svg",
-        "title": "@goldieczr",
-        "subtitle": "Pinterest",
+        "title": "Pinterest",
+        "subtitle": "@goldieczr",
         "url": "https://pinterest.com/goldieczr"
       },
       {
         "icon": "/icons/snapchat.svg",
-        "title": "@parfumulafemei",
-        "subtitle": "Snapchat",
+        "title": "Snapchat",
+        "subtitle": "@parfumulafemei",
         "url": "https://snapchat.com/add/parfumulafemei"
       },
       {
         "icon": "/icons/tumblr.svg",
-        "title": "@fides-et-honor",
-        "subtitle": "Tumblr",
+        "title": "Tumblr",
+        "subtitle": "@fides-et-honor",
         "url": "https://fides-et-honor.tumblr.com"
       }
     ]

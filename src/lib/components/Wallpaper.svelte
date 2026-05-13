@@ -6,6 +6,7 @@
     src: string;
     title: string;
     author: string;
+    url?: string;
   };
 
   const USED_KEY = 'wallpaper-used';
@@ -48,7 +49,7 @@
   <div
     class="layer full"
     class:visible={loaded}
-    style="background-image: url({wp.src})"
+    style="background-image: url('{wp.src}')"
     aria-hidden="true"
   ></div>
 {/if}

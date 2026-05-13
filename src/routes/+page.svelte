@@ -4,7 +4,7 @@
   import wallpapers from '$lib/data/wallpapers.json';
   import type { DesktopIcon as DesktopIconType } from '$lib/types/desktop';
 
-  type WallpaperEntry = { src: string; title: string; author: string; };
+  type WallpaperEntry = { src: string; title: string; author: string; url?: string; };
 
   // The wallpaper title is set in Wallpaper.svelte via localStorage.
   // We read the used list to show credits for the current wallpaper.
@@ -37,7 +37,13 @@
 
   <!-- Wallpaper credits -->
   <footer class="credits">
-    <span class="credits-link">'{wp.title}' by {wp.author}</span>
+    {#if wp.url}
+      <a href={wp.url} target="_blank" rel="noopener noreferrer" class="credits-link">
+        '{wp.title}' by {wp.author}
+      </a>
+    {:else}
+      <span class="credits-link">'{wp.title}' by {wp.author}</span>
+    {/if}
   </footer>
 </div>
 
