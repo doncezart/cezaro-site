@@ -57,15 +57,19 @@
   }
 
   .icon-grid {
-    display: flex;
-    flex-direction: column;
-    flex-wrap: wrap;
-    align-content: flex-start;
-    gap: 4px;
-    /* Fill available height above taskbar */
-    height: calc(100vh - var(--taskbar-height) - var(--taskbar-margin) * 2 - 40px);
-    max-height: 100%;
-    width: fit-content;
+    display: grid;
+    /* Icons flow top→bottom, then into the next column — desktop style */
+    grid-auto-flow: column;
+    /* Rows auto-fill the available height; each row is at least 80px, stretches to fill */
+    grid-template-rows: repeat(auto-fill, minmax(80px, 1fr));
+    /* Each auto-generated column is one icon wide */
+    grid-auto-columns: 72px;
+    /* Spread columns evenly across the full desktop width */
+    justify-content: space-evenly;
+    gap: 8px 16px;
+    width: 100%;
+    height: calc(100dvh - var(--taskbar-height, 60px) - var(--taskbar-margin, 8px) * 2 - 40px);
+    overflow: hidden;
   }
 
   .credits {
@@ -87,13 +91,16 @@
     color: rgba(255, 255, 255, 0.8);
   }
 
-  /* Mobile: icon grid fills screen like iOS launcher */
+  /* Mobile: wrap into rows like an iOS launcher */
   @media (max-width: 640px) {
     .icon-grid {
-      flex-direction: row;
-      flex-wrap: wrap;
+      grid-auto-flow: row;
+      grid-template-rows: unset;
+      grid-template-columns: repeat(auto-fill, 64px);
+      grid-auto-columns: unset;
+      grid-auto-rows: 82px;
       height: auto;
-      width: 100%;
+      overflow: visible;
     }
   }
 </style>

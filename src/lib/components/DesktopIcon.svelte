@@ -131,14 +131,14 @@
 
   .icon-wrap {
     position: relative;
-    width: 58px;
-    height: 58px;
+    width: 46px;
+    height: 46px;
     flex-shrink: 0;
   }
 
   .icon-img {
-    width: 58px;
-    height: 58px;
+    width: 46px;
+    height: 46px;
     display: block;
     object-fit: contain;
     filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.4));
