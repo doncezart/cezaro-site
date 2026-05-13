@@ -66,7 +66,7 @@
     grid-auto-columns: 80px;
     /* Left-aligned: grid is only as wide as its columns */
     width: fit-content;
-    height: calc(100dvh - var(--taskbar-height, 60px) - var(--taskbar-margin, 8px) * 2 - 40px);
+    height: calc(100dvh - var(--taskbar-height, 60px) - var(--taskbar-margin, 8px) - 12px);
     gap: 8px 8px;
     padding: 8px;
     overflow: hidden;

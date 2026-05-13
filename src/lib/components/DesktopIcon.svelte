@@ -141,7 +141,7 @@
     height: 46px;
     display: block;
     object-fit: contain;
-    filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.4));
+    filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.6));
   }
 
   .ext-badge {

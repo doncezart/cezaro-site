@@ -31,13 +31,13 @@
     });
   }
 
-  const navItems = [
-    { id: 'home',   href: '/',       icon: '/icons/home.svg',   label: 'Home'   },
+  const navItems: { id: string; href: string; icon: string; label: string }[] = [
     { id: 'notes',  href: '/notes',  icon: '/icons/notes.svg',  label: 'Notes'  },
     { id: 'photos', href: '/photos', icon: '/icons/photos.svg', label: 'Photos' },
+    { id: 'home',   href: '/',       icon: '',                   label: 'Home'   },
     { id: 'music',  href: '/music',  icon: '/icons/music.svg',  label: 'Music'  },
     { id: 'tools',  href: '/tools',  icon: '/icons/tools.svg',  label: 'Tools'  },
-  ] as const;
+  ];
 
   function isActive(href: string): boolean {
     if (href === '/') return page.url.pathname === '/';
@@ -61,7 +61,11 @@
         class:active={isActive(item.href)}
         aria-label={item.label}
       >
-        <img src={item.icon} alt={item.label} width="24" height="24" />
+        {#if item.id === 'home'}
+          <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="7" fill="white"/></svg>
+        {:else}
+          <img src={item.icon} alt={item.label} width="24" height="24" />
+        {/if}
         <span class="dot" aria-hidden="true"></span>
         <span class="tooltip">{item.label}</span>
       </a>
@@ -128,9 +132,6 @@
 
   .right {
     align-items: flex-end;
-    flex-direction: row;
-    gap: 8px;
-    justify-content: flex-end;
   }
 
   .center {
