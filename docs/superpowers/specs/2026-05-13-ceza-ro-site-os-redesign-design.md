@@ -27,6 +27,21 @@ The root `+layout.svelte` establishes a three-layer stacking context that is per
 
 The wallpaper and taskbar never unmount during navigation. Only the content slot changes.
 
+### Shallow Routing State (`src/app.d.ts`)
+
+Two features use SvelteKit shallow routing (`pushState` / `page.state`). The `App.PageState` interface must declare both:
+
+```typescript
+declare global {
+  namespace App {
+    interface PageState {
+      openFolder?: string;   // desktop icon id of open folder overlay
+      photoId?: number;      // photo_item id of open lightbox
+    }
+  }
+}
+```
+
 ### Home vs. App Pages
 
 - `/` renders desktop icon groups **directly** into the content slot — no window frame.
@@ -254,6 +269,23 @@ export type DesktopIcon = SimpleIcon | GridFolderIcon | ListFolderIcon;
 
 The current `socials.json` (12 platform entries) becomes children of a `Socials` Grid Folder. The social icon list from the home page disappears as a standalone section — it lives inside the folder.
 
+### Folder Overlays and Shallow Routing
+
+Grid Folder and List Folder overlays use **shallow routing** (`pushState` from `$app/navigation`) instead of local `$state` booleans. Opening a folder calls `pushState('', { openFolder: icon.id })`. The overlay reads `page.state.openFolder` (from `$app/state`). Closing calls `history.back()`. This gives the back button the correct behavior — pressing back on mobile dismisses the folder naturally, exactly like a real OS.
+
+```typescript
+import { pushState } from '$app/navigation';
+import { page } from '$app/state';
+
+function openFolder(id: string) {
+  pushState('', { openFolder: id });
+}
+// In markup:
+// {#if page.state.openFolder === icon.id} <GridFolderOverlay /> {/if}
+```
+
+`App.PageState` in `src/app.d.ts` must declare `openFolder?: string` for type safety.
+
 ### Mobile
 
 On mobile, the desktop icon grid is replaced by a full-screen app launcher grid (like iOS home screen) — same icon cells, in a 4×N grid, centered, with more generous tap targets. The Grid Folder and List Folder overlays slide up from the bottom as sheets.
@@ -308,7 +340,19 @@ Duration: `350ms`. Easing: `cubic-bezier(0.34, 1.56, 0.64, 1)` (spring-like, sli
 
 ### Unmount Animation
 
-Before SvelteKit navigates away, the window plays the reverse: slides down `60px` and fades out over `200ms`. Implemented via SvelteKit's `beforeNavigate` hook + a CSS class toggle that triggers the out keyframe, with a `setTimeout` to let the animation complete before resolving navigation.
+Before SvelteKit navigates away, the window plays the reverse: slides down `60px` and fades out over `200ms`. Implemented via SvelteKit's `onNavigate` hook (from `$app/navigation`), which accepts a callback that can return a `Promise` — SvelteKit holds the navigation until the promise resolves:
+
+```typescript
+// inside AppWindow's onMount
+onNavigate(() => {
+  return new Promise<void>(resolve => {
+    isClosing = true; // triggers CSS out-keyframe class
+    setTimeout(resolve, 200);
+  });
+});
+```
+
+This is cleaner than `beforeNavigate` + `setTimeout` because SvelteKit natively waits for the returned `Promise` before completing the route change. `beforeNavigate` is not used — it is for cancelling navigation, not for delaying it.
 
 ### Mobile
 
@@ -394,7 +438,7 @@ GalleryGrid component migrated directly from doncezart. Features retained:
 - CSS masonry via absolute positioning + JS layout calculation
 - Infinite scroll (IntersectionObserver sentinel)
 - Paginated alternative
-- Lightbox/carousel on click
+- Lightbox/carousel on click — implemented via **shallow routing** (`pushState('', { photoId: item.id })`). Clicking a photo pushes history state; the lightbox reads `page.state.photoId`. Back button dismisses it. `App.PageState` declares `photoId?: number`.
 - Hover-to-play video previews (lazy `src` assignment)
 - `localStorage` persistence for column count and load mode preferences
 
@@ -709,9 +753,14 @@ song (
 
 ### Added
 - **shadcn-svelte:** Used only for Dialog, Popover, DropdownMenu, Tooltip primitives. All visual styling overridden. No layout or page-level shadcn components.
-- **@iconify/svelte:** Carry over. Used in Notes sidebar tree.
+- **@iconify/svelte 5.x:** Upgraded from 4.x. The `<Icon>` component API is unchanged; only internal peer dependency requirements changed.
 - **@oslojs/crypto + @oslojs/encoding:** Carry over for auth token generation.
 - **@node-rs/argon2:** Carry over for password hashing.
+
+### Version Notes
+- **shiki 3.x** (not 4.x): `getSingletonHighlighter` API is stable in shiki 3; shiki 4 introduced additional API changes. Staying on 3.x until mdsvex explicitly supports shiki 4.
+- **TypeScript 5.8.x** (not 6.x): TS 6 has breaking changes and `typescript-eslint` 8.x does not fully support it yet. Upgrade TS to 6 after tooling catches up.
+- **`$app/state`** (not `$app/stores`): All `page`, `navigating`, and `updated` reads use the modern `$app/state` module (SvelteKit 2.12+). `$app/stores` is legacy and not used anywhere in this project.
 
 ### Animation Strategy
 - AppWindow mount/unmount: custom CSS keyframe with `cubic-bezier(0.34, 1.56, 0.64, 1)`, no library
