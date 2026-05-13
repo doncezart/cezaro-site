@@ -1,0 +1,68 @@
+.buttons{
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+    grid-gap: 0.5rem;
+    margin-top: 0.5rem;
+}
+
+h1, h2, h3, p, a {
+    font-family: "Space Grotesk";
+    line-height: 1;
+}
+
+.project {
+    border-radius: 1rem;
+    border: solid 0.1rem black;
+    text-align: left;
+    padding: 1rem;
+    margin-bottom: 1rem;
+}
+
+.w100 {
+    width: 100%
+}
+.hidden {
+    display: none
+}
+
+.glass {
+    background: rgba(0, 0, 0, 0.5); /* Darker background with transparency */
+    backdrop-filter: blur(5px);
+    -webkit-backdrop-filter: blur(5px);
+    border: 1px solid rgba(255, 255, 255, 0.2); /* Lighter border for contrast */
+}
+
+*, *::before, *::after {
+    box-sizing: border-box;
+}
+
+* {
+    margin: 0;
+}
+
+body {
+    height: 100vh;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+}
+
+.nbd {
+    border: 0
+}
+
+input, button, textarea, select {
+font: inherit;
+}
+
+p, h1, h2, h3, h4, h5, h6 {
+overflow-wrap: break-word;
+}
+
+#root, #__next {
+isolation: isolate;
+}
+
+:root{
+    --lgray: #595959;
+    --dgray: #959595;
+}

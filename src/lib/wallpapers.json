@@ -1,0 +1,26 @@
+[
+    {
+        "author": "Weisz-Kubínčan, Arnold Peter",
+        "title": "Winter Landscape",
+        "url": "https://unsplash.com/photos/a-painting-of-a-landscape-with-mountains-in-the-background-LaUFJjDyg88",
+        "1920": "wallpapers/weisz_kubincan_winter_landscape_1920.webp",
+        "2560": "wallpapers/weisz_kubincan_winter_landscape_2560.webp",
+        "3840": "wallpapers/weisz_kubincan_winter_landscape_3840.webp"
+    },
+    {
+        "author": "Joshua Earle",
+        "title": "Snowy Mountain",
+        "url": "https://unsplash.com/photos/a-person-standing-on-top-of-a-snow-covered-mountain-Q_4UfP04CLc",
+        "1920": "wallpapers/joshua_earle_snowy_mountain_1920.webp",
+        "2560": "wallpapers/joshua_earle_snowy_mountain_2560.webp",
+        "3840": "wallpapers/joshua_earle_snowy_mountain_3840.webp"
+    },
+    {
+        "author": "Adam Borkowski",
+        "title": "Intersection in Warsaw, Poland",
+        "url": "https://www.pexels.com/photo/landscape-photography-of-an-intersection-in-warsaw-poland-12301613/",
+        "1920": "wallpapers/adam_borkowski_intersection_in_warsaw_poland_1920.webp",
+        "2560": "wallpapers/adam_borkowski_intersection_in_warsaw_poland_2560.webp",
+        "3840": "wallpapers/adam_borkowski_intersection_in_warsaw_poland_3840.webp"
+    }
+]
