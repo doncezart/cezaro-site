@@ -1,12 +1,16 @@
-// See https://svelte.dev/docs/kit/types#app.d.ts
-// for information about these interfaces
+import type { SessionValidationResult } from '$lib/server/auth';
+
 declare global {
-	namespace App {
-		interface Locals {
-			user: import('$lib/server/auth').SessionValidationResult['user'];
-			session: import('$lib/server/auth').SessionValidationResult['session'];
-		}
-	}
+  namespace App {
+    interface Locals {
+      user: SessionValidationResult['user'];
+      session: SessionValidationResult['session'];
+    }
+    interface PageState {
+      openFolder?: string;   // desktop icon id of open folder overlay
+      photoId?: number;      // photo_item id for lightbox
+    }
+  }
 }
 
 export {};
