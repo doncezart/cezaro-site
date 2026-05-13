@@ -4,12 +4,18 @@
   import wallpapers from '$lib/data/wallpapers.json';
   import type { DesktopIcon as DesktopIconType } from '$lib/types/desktop';
 
-  // The wallpaper index is set in Wallpaper.svelte via sessionStorage.
-  // We read it here to show credits.
-  function getCurrentWallpaper() {
-    if (typeof sessionStorage === 'undefined') return wallpapers[0];
-    const idx = parseInt(sessionStorage.getItem('wallpaper-index') ?? '0', 10);
-    return wallpapers[idx] ?? wallpapers[0];
+  type WallpaperEntry = { src: string; title: string; author: string; };
+
+  // The wallpaper title is set in Wallpaper.svelte via localStorage.
+  // We read the used list to show credits for the current wallpaper.
+  function getCurrentWallpaper(): WallpaperEntry {
+    if (typeof localStorage === 'undefined') return wallpapers[0] as unknown as WallpaperEntry;
+    const USED_KEY = 'wallpaper-used';
+    let used: number[] = [];
+    try { used = JSON.parse(localStorage.getItem(USED_KEY) ?? '[]'); } catch { used = []; }
+    // The most recently picked is the last element in `used`
+    const idx = used.length > 0 ? used[used.length - 1] : 0;
+    return (wallpapers[idx] ?? wallpapers[0]) as unknown as WallpaperEntry;
   }
 
   const wp = getCurrentWallpaper();
@@ -31,9 +37,7 @@
 
   <!-- Wallpaper credits -->
   <footer class="credits">
-    <a href={wp.url} target="_blank" rel="noopener noreferrer" class="credits-link">
-      '{wp.title}' by {wp.author}
-    </a>
+    <span class="credits-link">'{wp.title}' by {wp.author}</span>
   </footer>
 </div>
 

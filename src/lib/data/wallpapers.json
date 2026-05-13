@@ -1,29 +1,32 @@
 [
   {
-    "1920": "wallpapers/fakurian_aurora_1920.webp",
-    "2560": "wallpapers/fakurian_aurora_2560.webp",
-    "3840": "wallpapers/fakurian_aurora_3840.webp",
-    "title": "Aurora",
-    "author": "Fakurian Design",
-    "url": "https://unsplash.com/photos/blue-red-and-yellow-abstract-painting-c2f4c699c52e",
-    "blurDataUrl": "data:image/webp;base64,UklGRkgAAABXRUJQVlA4IDwAAACwAQCdASoIAAUABUB8JbACdADZkL0AAP7sgl0DijUtQTvENqvuR7B+/NNYMWsLeLUob5/Z817VPPr8AAA="
+    "src": "wallpapers/Resonance Tungsten 1.png",
+    "title": "Resonance Tungsten 1",
+    "author": "Resonance"
   },
   {
-    "1920": "wallpapers/fakurian_gradient_1920.webp",
-    "2560": "wallpapers/fakurian_gradient_2560.webp",
-    "3840": "wallpapers/fakurian_gradient_3840.webp",
-    "title": "Gradient",
-    "author": "Fakurian Design",
-    "url": "https://unsplash.com/photos/multicolored-wallpaper-9e396f3cc809",
-    "blurDataUrl": "data:image/webp;base64,UklGRkAAAABXRUJQVlA4IDQAAACwAQCdASoIAAUABUB8JbACdAEOI+oAAP5rmswRNFFwZWBGavlq/GDmm4UYL2MdqStKCsAA"
+    "src": "wallpapers/Resonance Tungsten 2.png",
+    "title": "Resonance Tungsten 2",
+    "author": "Resonance"
   },
   {
-    "1920": "wallpapers/jr_korpa_purple_1920.webp",
-    "2560": "wallpapers/jr_korpa_purple_2560.webp",
-    "3840": "wallpapers/jr_korpa_purple_3840.webp",
-    "title": "Purple Haze",
-    "author": "Jr Korpa",
-    "url": "https://unsplash.com/photos/pink-purple-and-blue-abstract-art-33bd709cbe85",
-    "blurDataUrl": "data:image/webp;base64,UklGRjgAAABXRUJQVlA4ICwAAACwAQCdASoIAAYABUB8JagCdACvWuAAAP6/XzPNilXl8ZbfbA2uC56s08tgAA=="
+    "src": "wallpapers/Resonance Tungsten 3.png",
+    "title": "Resonance Tungsten 3",
+    "author": "Resonance"
+  },
+  {
+    "src": "wallpapers/Resonance Xenon 1.png",
+    "title": "Resonance Xenon 1",
+    "author": "Resonance"
+  },
+  {
+    "src": "wallpapers/Resonance Xenon 2.png",
+    "title": "Resonance Xenon 2",
+    "author": "Resonance"
+  },
+  {
+    "src": "wallpapers/Resonance Xenon 3.png",
+    "title": "Resonance Xenon 3",
+    "author": "Resonance"
   }
 ]

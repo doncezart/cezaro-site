@@ -1,3 +1,15 @@
-<svg width="32" height="33" viewBox="0 0 32 33" fill="none" xmlns="http://www.w3.org/2000/svg">
-<path fill-rule="evenodd" clip-rule="evenodd" d="M26.6022 2.21338C26.8527 2.40234 27 2.69794 27 3.01173V7.98964C27.0003 8.00474 27.0003 8.0198 27 8.03481V21.7488C27 23.5347 25.8161 25.1043 24.0989 25.5949L22.3389 26.0978C20.1645 26.719 18 25.0863 18 22.8249C18 21.3052 19.0075 19.9696 20.4687 19.5521L23.5494 18.6719C24.408 18.4266 25 17.6418 25 16.7488V9.33746L13 12.766V25.7488C13 27.5347 11.8161 29.1043 10.0989 29.5949L8.33891 30.0978C6.1645 30.719 4 29.0863 4 26.8249C4 25.3052 5.00745 23.9696 6.46871 23.5521L9.54944 22.6719C10.408 22.4266 11 21.6418 11 20.7488V12.0338C10.9997 12.0187 10.9997 12.0037 11 11.9886V7.01173C11 6.56525 11.296 6.17286 11.7253 6.0502L25.7253 2.0502C26.027 1.964 26.3517 2.02442 26.6022 2.21338Z" fill="white"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="60" height="60" viewBox="0 0 60 60">
+  <defs>
+    <linearGradient id="mg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FF6B6B"/>
+      <stop offset="1" stop-color="#C0392B"/>
+    </linearGradient>
+  </defs>
+  <rect width="60" height="60" rx="13" fill="url(#mg)"/>
+  <circle cx="30" cy="30" r="14" fill="none" stroke="rgba(255,255,255,0.3)" stroke-width="2"/>
+  <circle cx="30" cy="30" r="8" fill="none" stroke="rgba(255,255,255,0.45)" stroke-width="1.5"/>
+  <circle cx="30" cy="30" r="3.5" fill="white"/>
+  <!-- needle arm -->
+  <line x1="30" y1="30" x2="38" y2="18" stroke="white" stroke-width="2" stroke-linecap="round"/>
+  <circle cx="38" cy="18" r="2.5" fill="white"/>
 </svg>

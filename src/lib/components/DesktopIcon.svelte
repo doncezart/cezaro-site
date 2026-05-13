@@ -16,6 +16,32 @@
   }
 
   const isOpen = $derived(page.state.openFolder === icon.id);
+
+  /**
+   * Split a label into at most 2 roughly-equal lines.
+   * Prefers splitting on word boundaries; if no space, splits at midpoint.
+   */
+  function splitLabel(text: string): string {
+    if (text.length <= 10) return text;
+    const words = text.split(' ');
+    if (words.length >= 2) {
+      // find the split that makes lines most equal in length
+      let best = 0;
+      let bestDiff = Infinity;
+      for (let i = 1; i < words.length; i++) {
+        const a = words.slice(0, i).join(' ').length;
+        const b = words.slice(i).join(' ').length;
+        const diff = Math.abs(a - b);
+        if (diff < bestDiff) { bestDiff = diff; best = i; }
+      }
+      return words.slice(0, best).join(' ') + '\n' + words.slice(best).join(' ');
+    }
+    // no spaces — split at midpoint on _ or @ or midpoint
+    const sep = text.lastIndexOf('_', Math.floor(text.length / 2) + 2);
+    if (sep > 0) return text.slice(0, sep + 1) + '\n' + text.slice(sep + 1);
+    const mid = Math.ceil(text.length / 2);
+    return text.slice(0, mid) + '\n' + text.slice(mid);
+  }
 </script>
 
 <!-- Simple icon -->
@@ -28,36 +54,21 @@
       rel="noopener noreferrer"
       aria-label={icon.label}
     >
-      <div class="icon-wrap" style:background={icon.bgColor ?? 'rgba(255,255,255,0.15)'}>
-        <img src={icon.icon} alt={icon.label} class="icon-img" style:filter={icon.iconColor === '#000000' ? 'invert(1)' : undefined} />
-        {#if icon.badge !== undefined}
-          <span class="badge" aria-label="{icon.badge} items">{icon.badge}</span>
-        {/if}
-      </div>
-      <span class="label">{icon.label}</span>
+      <img src={icon.icon} alt={icon.label} class="icon-img" />
+      <span class="label">{splitLabel(icon.label)}</span>
     </a>
   {:else}
     <a href={icon.target} class="cell" aria-label={icon.label}>
-      <div class="icon-wrap" style:background={icon.bgColor ?? 'rgba(255,255,255,0.15)'}>
-        <img src={icon.icon} alt={icon.label} class="icon-img" />
-        {#if icon.badge !== undefined}
-          <span class="badge" aria-label="{icon.badge} items">{icon.badge}</span>
-        {/if}
-      </div>
-      <span class="label">{icon.label}</span>
+      <img src={icon.icon} alt={icon.label} class="icon-img" />
+      <span class="label">{splitLabel(icon.label)}</span>
     </a>
   {/if}
 
 <!-- Grid folder -->
 {:else if icon.type === 'grid-folder'}
   <button class="cell" onclick={openFolder} aria-label="Open {icon.label} folder" aria-expanded={isOpen}>
-    <div class="icon-wrap" style:background={icon.bgColor ?? 'rgba(255,255,255,0.15)'}>
-      <img src={icon.icon} alt={icon.label} class="icon-img" />
-      {#if icon.badge !== undefined}
-        <span class="badge" aria-label="{icon.badge} items">{icon.badge}</span>
-      {/if}
-    </div>
-    <span class="label">{icon.label}</span>
+    <img src={icon.icon} alt={icon.label} class="icon-img" />
+    <span class="label">{splitLabel(icon.label)}</span>
   </button>
 
   {#if isOpen}
@@ -72,13 +83,8 @@
 <!-- List folder -->
 {:else if icon.type === 'list-folder'}
   <button class="cell" onclick={openFolder} aria-label="Open {icon.label} folder" aria-expanded={isOpen}>
-    <div class="icon-wrap" style:background={icon.bgColor ?? 'rgba(255,255,255,0.15)'}>
-      <img src={icon.icon} alt={icon.label} class="icon-img" />
-      {#if icon.badge !== undefined}
-        <span class="badge" aria-label="{icon.badge} items">{icon.badge}</span>
-      {/if}
-    </div>
-    <span class="label">{icon.label}</span>
+    <img src={icon.icon} alt={icon.label} class="icon-img" />
+    <span class="label">{splitLabel(icon.label)}</span>
   </button>
 
   {#if isOpen}
@@ -93,80 +99,54 @@
 
 <style>
   .cell {
+    /* Fixed outer size — label never changes the cell footprint */
     display: flex;
     flex-direction: column;
     align-items: center;
     gap: 5px;
-    width: 64px;
-    padding: 6px 2px;
-    border-radius: 10px;
+    width: 72px;
+    /* Height = icon(52) + gap(5) + label(2×13px line-height + 4px padding) = ~87px */
     background: none;
     border: none;
     cursor: pointer;
     text-decoration: none;
-    transition: transform 200ms var(--ease-spring), background 150ms ease;
+    transition: transform 180ms var(--ease-spring);
     -webkit-tap-highlight-color: transparent;
+    padding: 0;
   }
 
   .cell:hover {
-    transform: scale(1.08);
+    transform: scale(1.1);
   }
 
   .cell:active {
-    transform: scale(0.93);
-  }
-
-  .icon-wrap {
-    position: relative;
-    width: 48px;
-    height: 48px;
-    border-radius: 12px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+    transform: scale(0.92);
+    transition-duration: 80ms;
   }
 
   .icon-img {
-    width: 26px;
-    height: 26px;
+    width: 52px;
+    height: 52px;
     display: block;
     object-fit: contain;
-  }
-
-  .badge {
-    position: absolute;
-    top: -4px;
-    right: -4px;
-    background: #ff3b30;
-    color: white;
-    font-family: 'Lexend', sans-serif;
-    font-size: 9px;
-    font-weight: 600;
-    min-width: 16px;
-    height: 16px;
-    border-radius: 8px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 0 4px;
-    border: 2px solid rgba(0, 0, 0, 0.3);
+    /* Subtle drop shadow matching iOS icon style */
+    filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.4));
+    flex-shrink: 0;
   }
 
   .label {
     font-family: 'Lexend', sans-serif;
-    font-size: 10px;
-    font-weight: 300;
+    font-size: 10.5px;
+    font-weight: 400;
     color: white;
     text-align: center;
-    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
-    line-height: 1.3;
-    word-break: break-word;
-    max-width: 60px;
+    /* Preserve newlines from splitLabel */
+    white-space: pre-line;
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 1), 0 0 8px rgba(0, 0, 0, 0.6);
+    line-height: 1.35;
+    /* Fixed height for exactly 2 lines — grid never shifts */
+    height: calc(10.5px * 1.35 * 2);
     overflow: hidden;
-    display: -webkit-box;
-    -webkit-line-clamp: 2;
-    line-clamp: 2;
-    -webkit-box-orient: vertical;
+    width: 72px;
   }
 </style>

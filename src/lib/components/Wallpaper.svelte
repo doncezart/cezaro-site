@@ -3,83 +3,52 @@
   import wallpapers from '$lib/data/wallpapers.json';
 
   type WallpaperEntry = {
+    src: string;
     title: string;
     author: string;
-    url: string;
-    blurDataUrl: string;
-    '1920': string;
-    '2560': string;
-    '3840': string;
   };
 
-  // Pick a random wallpaper, persist for the session
+  const USED_KEY = 'wallpaper-used';
+
+  /** Non-repeating shuffle: picks a wallpaper not used recently.
+   *  When all are used, clears history and starts again. */
   function pickWallpaper(): WallpaperEntry {
-    const stored = typeof sessionStorage !== 'undefined'
-      ? sessionStorage.getItem('wallpaper-index')
-      : null;
-    const idx = stored !== null
-      ? parseInt(stored, 10)
-      : Math.floor(Math.random() * wallpapers.length);
-    if (stored === null && typeof sessionStorage !== 'undefined') {
-      sessionStorage.setItem('wallpaper-index', String(idx));
-    }
-    return wallpapers[idx] as WallpaperEntry;
+    if (typeof localStorage === 'undefined') return wallpapers[0] as unknown as WallpaperEntry;
+
+    const all = wallpapers.map((_, i) => i);
+    let used: number[] = [];
+    try { used = JSON.parse(localStorage.getItem(USED_KEY) ?? '[]'); } catch { used = []; }
+
+    const remaining = all.filter(i => !used.includes(i));
+    const pool = remaining.length > 0 ? remaining : all;
+
+    const idx = pool[Math.floor(Math.random() * pool.length)];
+    const newUsed = remaining.length > 0 ? [...used, idx] : [idx];
+    localStorage.setItem(USED_KEY, JSON.stringify(newUsed));
+
+    return wallpapers[idx] as unknown as WallpaperEntry;
   }
 
-  const wp = pickWallpaper();
-
-  // Three-pass loading state
-  let pass = $state<'blur' | 'fast' | 'hires'>('blur');
-  let fastUrl = $state('');
-  let hiresUrl = $state('');
+  let wp = $state<WallpaperEntry>(wallpapers[0] as unknown as WallpaperEntry);
+  let loaded = $state(false);
 
   onMount(() => {
-    const screenW = window.innerWidth;
-
-    // Pass 2: load 1920
-    const img1 = new Image();
-    img1.src = wp['1920'];
-    img1.onload = () => {
-      fastUrl = wp['1920'];
-      pass = 'fast';
-
-      // Pass 3: load higher res if needed
-      if (screenW > 1920) {
-        const src = screenW > 2560 ? wp['3840'] : wp['2560'];
-        const img2 = new Image();
-        img2.src = src;
-        img2.onload = () => {
-          hiresUrl = src;
-          pass = 'hires';
-        };
-      }
-    };
+    wp = pickWallpaper();
+    const img = new Image();
+    img.src = wp.src;
+    img.onload = () => { loaded = true; };
   });
 </script>
 
-<!-- Blur placeholder — always present, fades behind higher-res layers -->
-<div
-  class="layer blur"
-  style="background-image: url({wp.blurDataUrl})"
-  aria-hidden="true"
-></div>
+<!-- Placeholder while image loads -->
+<div class="layer placeholder" aria-hidden="true"></div>
 
-<!-- 1920 layer -->
-{#if fastUrl}
+<!-- Full wallpaper -->
+{#if wp.src}
   <div
-    class="layer fast"
-    class:visible={pass === 'fast' || pass === 'hires'}
-    style="background-image: url({fastUrl})"
-    aria-hidden="true"
-  ></div>
-{/if}
-
-<!-- High-res layer -->
-{#if hiresUrl}
-  <div
-    class="layer hires"
-    class:visible={pass === 'hires'}
-    style="background-image: url({hiresUrl})"
+    class="layer full"
+    class:visible={loaded}
+    style="background-image: url({wp.src})"
     aria-hidden="true"
   ></div>
 {/if}
@@ -94,19 +63,17 @@
     background-repeat: no-repeat;
   }
 
-  .blur {
-    filter: blur(12px);
-    transform: scale(1.05); /* hide blur edge artifacts */
+  .placeholder {
+    background: #0a0a14;
   }
 
-  .fast,
-  .hires {
+  .full {
     opacity: 0;
-    transition: opacity 400ms ease;
+    transition: opacity 600ms ease;
   }
 
-  .fast.visible,
-  .hires.visible {
+  .full.visible {
     opacity: 1;
   }
 </style>
+

@@ -4,32 +4,28 @@
     "type": "simple",
     "icon": "/icons/notes.svg",
     "label": "Notes",
-    "target": "/notes",
-    "bgColor": "#2C7BE5"
+    "target": "/notes"
   },
   {
     "id": "photos",
     "type": "simple",
     "icon": "/icons/photos.svg",
     "label": "Photos",
-    "target": "/photos",
-    "bgColor": "#FF9500"
+    "target": "/photos"
   },
   {
     "id": "music",
     "type": "simple",
     "icon": "/icons/music.svg",
     "label": "Music",
-    "target": "/music",
-    "bgColor": "#FC3C44"
+    "target": "/music"
   },
   {
     "id": "tools",
     "type": "simple",
     "icon": "/icons/tools.svg",
     "label": "Tools",
-    "target": "/tools",
-    "bgColor": "#636366"
+    "target": "/tools"
   },
   {
     "id": "email",
@@ -37,17 +33,35 @@
     "icon": "/icons/mail.svg",
     "label": "tiniu@ceza.ro",
     "target": "mailto:tiniu@ceza.ro",
-    "external": true,
-    "bgColor": "#1A73E8"
+    "external": true
   },
   {
     "id": "instagram",
-    "type": "simple",
+    "type": "list-folder",
     "icon": "/icons/instagram.svg",
-    "label": "@cezar.ique",
-    "target": "https://instagram.com/cezar.ique",
-    "external": true,
-    "bgColor": "#E1306C"
+    "label": "Instagram",
+    "children": [
+      {
+        "icon": "/icons/instagram.svg",
+        "title": "@cezar.ique",
+        "subtitle": "Personal",
+        "url": "https://instagram.com/cezar.ique"
+      }
+    ]
+  },
+  {
+    "id": "youtube",
+    "type": "list-folder",
+    "icon": "/icons/youtube.svg",
+    "label": "YouTube",
+    "children": [
+      {
+        "icon": "/icons/youtube.svg",
+        "title": "@graphic_design",
+        "subtitle": "Design channel",
+        "url": "https://www.youtube.com/@graphic_design"
+      }
+    ]
   },
   {
     "id": "github",
@@ -55,8 +69,7 @@
     "icon": "/icons/github.svg",
     "label": "@doncezart",
     "target": "https://github.com/doncezart",
-    "external": true,
-    "bgColor": "#161B22"
+    "external": true
   },
   {
     "id": "discord",
@@ -64,8 +77,7 @@
     "icon": "/icons/discord.svg",
     "label": "@doncezart",
     "target": "https://discordapp.com/users/462052434563563522/",
-    "external": true,
-    "bgColor": "#5865F2"
+    "external": true
   },
   {
     "id": "tiktok",
@@ -73,8 +85,7 @@
     "icon": "/icons/tiktok.svg",
     "label": "@cezar.ique",
     "target": "https://www.tiktok.com/@cezar.ique",
-    "external": true,
-    "bgColor": "#010101"
+    "external": true
   },
   {
     "id": "facebook",
@@ -82,8 +93,7 @@
     "icon": "/icons/facebook.svg",
     "label": "@doncezarr",
     "target": "https://www.facebook.com/doncezarr",
-    "external": true,
-    "bgColor": "#1877F2"
+    "external": true
   },
   {
     "id": "steam",
@@ -91,44 +101,32 @@
     "icon": "/icons/steam.svg",
     "label": "@doncezar",
     "target": "https://steamcommunity.com/id/doncezar",
-    "external": true,
-    "bgColor": "#1B2838"
+    "external": true
   },
   {
-    "id": "pinterest",
-    "type": "simple",
-    "icon": "/icons/pinterest.svg",
-    "label": "@goldieczr",
-    "target": "https://pinterest.com/goldieczr",
-    "external": true,
-    "bgColor": "#E60023"
-  },
-  {
-    "id": "snapchat",
-    "type": "simple",
-    "icon": "/icons/snapchat.svg",
-    "label": "@parfumulafemei",
-    "target": "https://snapchat.com/add/parfumulafemei",
-    "external": true,
-    "bgColor": "#FFFC00",
-    "iconColor": "#000000"
-  },
-  {
-    "id": "tumblr",
-    "type": "simple",
-    "icon": "/icons/tumblr.svg",
-    "label": "@fides-et-honor",
-    "target": "https://fides-et-honor.tumblr.com",
-    "external": true,
-    "bgColor": "#35465C"
-  },
-  {
-    "id": "youtube",
-    "type": "simple",
-    "icon": "/icons/youtube.svg",
-    "label": "@graphic_design",
-    "target": "https://www.youtube.com/@graphic_design",
-    "external": true,
-    "bgColor": "#FF0000"
+    "id": "more",
+    "type": "list-folder",
+    "icon": "/icons/folder.svg",
+    "label": "More",
+    "children": [
+      {
+        "icon": "/icons/pinterest.svg",
+        "title": "@goldieczr",
+        "subtitle": "Pinterest",
+        "url": "https://pinterest.com/goldieczr"
+      },
+      {
+        "icon": "/icons/snapchat.svg",
+        "title": "@parfumulafemei",
+        "subtitle": "Snapchat",
+        "url": "https://snapchat.com/add/parfumulafemei"
+      },
+      {
+        "icon": "/icons/tumblr.svg",
+        "title": "@fides-et-honor",
+        "subtitle": "Tumblr",
+        "url": "https://fides-et-honor.tumblr.com"
+      }
+    ]
   }
 ]
