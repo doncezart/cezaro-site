@@ -63,7 +63,7 @@
 		margin: 0 auto;
 		padding: 48px 24px 0;
 		font-family: 'Lexend', sans-serif;
-		color: rgba(255, 255, 255, 0.9);
+		color: rgba(0, 0, 0, 0.82);
 	}
 
 	.note h1 {
@@ -71,13 +71,12 @@
 		font-weight: 600;
 		line-height: 1.25;
 		margin-bottom: 8px;
-		text-shadow: 0 1px 6px rgba(0, 0, 0, 0.35);
 	}
 
 	.note .date {
 		font-size: 12px;
 		font-weight: 300;
-		color: rgba(255, 255, 255, 0.5);
+		color: rgba(0, 0, 0, 0.4);
 		margin-bottom: 36px;
 	}
 
@@ -86,7 +85,6 @@
 		font-weight: 500;
 		margin-top: 40px;
 		margin-bottom: 12px;
-		text-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
 	}
 
 	.note p {
@@ -94,11 +92,10 @@
 		font-weight: 300;
 		line-height: 1.75;
 		margin-bottom: 20px;
-		text-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
 	}
 
 	.note em {
 		font-style: italic;
-		color: rgba(255, 255, 255, 1);
+		color: rgba(0, 0, 0, 0.95);
 	}
 </style>
