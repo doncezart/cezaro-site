@@ -9,17 +9,29 @@ const args = process.argv.slice(2);
 const usernameIdx = args.indexOf('--username');
 const passwordIdx = args.indexOf('--password');
 
-if (usernameIdx === -1 || passwordIdx === -1) {
-  console.error('Usage: node --env-file=.env scripts/seed-user.js --username <name> --password <secret>');
+if (usernameIdx === -1) {
+  console.error('Usage: node --env-file=.env scripts/seed-user.js --username <name> [--password <secret>]');
+  console.error('       Or set SEED_PASSWORD env var (more secure — not visible in process list).');
   process.exit(1);
 }
 
 const username = args[usernameIdx + 1];
-const password = args[passwordIdx + 1];
-
-if (!username || !password) {
-  console.error('Both --username and --password values are required.');
+if (!username) {
+  console.error('--username value is required.');
   process.exit(1);
+}
+
+// Prefer SEED_PASSWORD env var (not visible in ps aux); fall back to --password flag
+const password = process.env.SEED_PASSWORD ?? args[passwordIdx + 1];
+
+if (!password) {
+  console.error('Password required: set SEED_PASSWORD env var or pass --password <secret>.');
+  console.error('Example: SEED_PASSWORD=secret node --env-file=.env scripts/seed-user.js --username admin');
+  process.exit(1);
+}
+
+if (process.env.SEED_PASSWORD === undefined && passwordIdx !== -1) {
+  console.warn('⚠ Password passed via --password flag is visible in process list. Consider using SEED_PASSWORD env var instead.');
 }
 
 if (password.length < 8) {

@@ -20,9 +20,9 @@
 <section class="quick-actions">
   <h2 class="section-label">Quick Actions</h2>
   <div class="actions-row">
-    <a href="/dashboard/notes/new" class="action">New post</a>
-    <a href="/dashboard/media" class="action">Upload media</a>
-    <a href="/dashboard/music/new" class="action">Add song</a>
+    <a href="/dashboard/notes" class="action">Notes</a>
+    <a href="/dashboard/media" class="action">Media</a>
+    <a href="/dashboard/music" class="action">Music</a>
   </div>
 </section>
 
