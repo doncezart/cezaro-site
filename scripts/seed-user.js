@@ -35,17 +35,23 @@ if (!databaseUrl) {
 
 const sql = postgres(databaseUrl);
 
-const passwordHash = await hash(password);
-const id = crypto.randomUUID();
+try {
+  const passwordHash = await hash(password);
+  const id = crypto.randomUUID();
 
-const [existing] = await sql`SELECT id FROM "user" WHERE username = ${username}`;
+  const [result] = await sql`
+    INSERT INTO "user" (id, username, password_hash)
+    VALUES (${id}, ${username}, ${passwordHash})
+    ON CONFLICT (username)
+    DO UPDATE SET password_hash = EXCLUDED.password_hash
+    RETURNING (xmax = 0) AS inserted
+  `;
 
-if (existing) {
-  await sql`UPDATE "user" SET password_hash = ${passwordHash} WHERE username = ${username}`;
-  console.log(`✓ Updated password for user: ${username}`);
-} else {
-  await sql`INSERT INTO "user" (id, username, password_hash) VALUES (${id}, ${username}, ${passwordHash})`;
-  console.log(`✓ Created user: ${username}`);
+  if (result.inserted) {
+    console.log(`✓ Created user: ${username}`);
+  } else {
+    console.log(`✓ Updated password for user: ${username}`);
+  }
+} finally {
+  await sql.end();
 }
-
-await sql.end();
