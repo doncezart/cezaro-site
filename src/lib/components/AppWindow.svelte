@@ -12,11 +12,13 @@
     title,
     icon,
     accentColor,
+    scrollable = true,
     children
   }: {
     title: string;
     icon?: string;
     accentColor?: string;
+    scrollable?: boolean;
     children: Snippet;
   } = $props();
 
@@ -62,7 +64,7 @@
   </header>
 
   <!-- Scrollable content — extends behind taskbar -->
-  <div class="body">
+  <div class="body" class:no-scroll={!scrollable}>
     {@render children()}
   </div>
 </div>
@@ -168,4 +170,9 @@
   }
   .body::-webkit-scrollbar-thumb:hover { background: rgba(0, 0, 0, 0.32); }
   .body { scrollbar-width: thin; scrollbar-color: rgba(0,0,0,0.18) transparent; }
+
+  .body.no-scroll {
+    overflow: hidden;
+    padding-bottom: 0;
+  }
 </style>
