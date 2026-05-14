@@ -1,18 +1,14 @@
 <script lang="ts">
   import Wallpaper from '$lib/components/Wallpaper.svelte';
   import Taskbar from '$lib/components/Taskbar.svelte';
-  import { navigating } from '$app/state';
+  import { page } from '$app/state';
   import type { LayoutData } from './$types';
 
   let { children, data }: { children: import('svelte').Snippet; data: LayoutData } = $props();
 
-  // Keep a white shield visible while navigating between app pages so the
-  // wallpaper never flashes through during the unmount/mount gap.
-  const appToApp = $derived(
-    navigating !== null &&
-    (navigating.from?.url.pathname ?? '/') !== '/' &&
-    (navigating.to?.url.pathname   ?? '/') !== '/'
-  );
+  // Always show white overlay when on any app page — covers wallpaper between
+  // AppWindow unmount and remount so it never flashes through.
+  const onAppPage = $derived(page.url.pathname !== '/');
 </script>
 
 <svelte:head>
@@ -25,7 +21,7 @@
 <Wallpaper />
 
 <!-- Nav shield: covers wallpaper flash during app-page → app-page transitions -->
-{#if appToApp}
+{#if onAppPage}
   <div class="nav-shield" aria-hidden="true"></div>
 {/if}
 
@@ -42,16 +38,15 @@
     position: relative;
     z-index: var(--z-content);
     height: 100vh;
-    /* Padding = taskbar height + one margin (so desktop bottom gap = desktop padding = 12px) */
-    padding-bottom: calc(var(--taskbar-height) + var(--taskbar-margin));
   }
 
-  /* White cover exactly matching AppWindow background — no z-index gap for wallpaper */
+  /* White fill behind AppWindow — always visible on app pages so wallpaper
+     never flashes through during the unmount/mount gap between routes */
   .nav-shield {
     position: fixed;
     inset: 0;
     background: rgba(255, 255, 255, 0.95);
-    z-index: 11; /* above content (10), below taskbar (100) */
+    z-index: 9; /* above wallpaper (0), below AppWindow content (10) */
     pointer-events: none;
   }
 </style>

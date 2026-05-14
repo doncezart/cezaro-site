@@ -50,7 +50,7 @@
 <style>
   .desktop {
     position: relative;
-    height: 100%;
+    height: calc(100dvh - var(--taskbar-height) - var(--taskbar-margin));
     display: flex;
     flex-direction: column;
     padding: 12px;
