@@ -12,7 +12,7 @@
 
 <AppWindow title="Login" icon="/icons/tools.svg">
 	<div class="login-body">
-		<form method="POST" use:enhance>
+		<form method="POST" action="?/login" use:enhance>
 			<h1>Sign in</h1>
 
 			{#if form?.error}

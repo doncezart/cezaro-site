@@ -12,7 +12,7 @@ export const load: PageServerLoad = ({ locals }) => {
 };
 
 export const actions: Actions = {
-	default: async (event) => {
+	login: async (event) => {
 		const data = await event.request.formData();
 		const username = data.get('username');
 		const password = data.get('password');
@@ -37,5 +37,12 @@ export const actions: Actions = {
 		auth.setSessionTokenCookie(event, token, new Date(Date.now() + 1000 * 60 * 60 * 24 * 30));
 
 		throw redirect(302, '/dashboard');
+	},
+
+	logout: async (event) => {
+		if (!event.locals.session) throw redirect(302, '/login');
+		await auth.invalidateSession(event.locals.session.id);
+		auth.deleteSessionTokenCookie(event);
+		throw redirect(302, '/login');
 	}
 };
