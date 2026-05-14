@@ -31,12 +31,13 @@
     });
   }
 
-  const navItems: { id: string; href: string; icon: string; label: string }[] = [
-    { id: 'notes',  href: '/notes',  icon: '/icons/notes.svg',  label: 'Notes'  },
-    { id: 'photos', href: '/media', icon: '/icons/photos.svg', label: 'Media' },
-    { id: 'home',   href: '/',       icon: '',                   label: 'Home'   },
-    { id: 'music',  href: '/music',  icon: '/icons/music.svg',  label: 'Music'  },
-    { id: 'tools',  href: '/tools',  icon: '/icons/tools.svg',  label: 'Tools'  },
+  const navItems: { id: string; href: string; icon: string; label: string; authOnly?: boolean }[] = [
+    { id: 'notes',     href: '/notes',      icon: '/icons/notes.svg',   label: 'Notes'     },
+    { id: 'media',     href: '/media',      icon: '/icons/photos.svg',  label: 'Media'     },
+    { id: 'home',      href: '/',           icon: '',                    label: 'Home'      },
+    { id: 'music',     href: '/music',      icon: '/icons/music.svg',   label: 'Music'     },
+    { id: 'tools',     href: '/tools',      icon: '/icons/tools.svg',   label: 'Tools'     },
+    { id: 'dashboard', href: '/dashboard',  icon: '/icons/profile.svg', label: 'Dashboard', authOnly: true },
   ];
 
   function isActive(href: string): boolean {
@@ -57,7 +58,7 @@
 
   <!-- Center: app icons -->
   <div class="center">
-    {#each navItems as item}
+    {#each navItems.filter(item => !item.authOnly || user !== null) as item}
       <a
         href={item.href}
         class="app-icon"
@@ -88,14 +89,6 @@
         <span class="tooltip">{item.label}</span>
       </a>
     {/each}
-
-    {#if user}
-      <a href="/dashboard" class="app-icon" class:active={isActive('/dashboard')} aria-label="Dashboard">
-        <img src="/icons/tools.svg" alt="Dashboard" width="24" height="24" />
-        <span class="dot" aria-hidden="true"></span>
-        <span class="tooltip">Dashboard</span>
-      </a>
-    {/if}
   </div>
 
   <!-- Right: clock -->
