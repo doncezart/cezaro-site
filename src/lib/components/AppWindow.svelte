@@ -1,3 +1,9 @@
+<script module lang="ts">
+  // Set to true by onNavigate when going app→app so the incoming mount
+  // skips the slide-in animation and appears at full opacity instantly.
+  let skipNextAnimation = false;
+</script>
+
 <script lang="ts">
   import { goto, onNavigate } from '$app/navigation';
   import type { Snippet } from 'svelte';
@@ -16,6 +22,10 @@
 
   let isClosing = $state(false);
 
+  // Read flag set by the previous AppWindow's onNavigate, then reset it.
+  const noAnimate = skipNextAnimation;
+  skipNextAnimation = false;
+
   onNavigate((nav) => {
     const from = nav.from?.url.pathname ?? '/';
     const to   = nav.to?.url.pathname   ?? '/';
@@ -31,8 +41,9 @@
       });
     }
 
-    // Page-to-page — navigate instantly, no delay (prevents wallpaper flash)
-    return;
+    // App → app: tell next mount to skip window-in animation so it appears
+    // at opacity:1 instantly — no wallpaper flash between unmount and mount.
+    skipNextAnimation = true;
   });
 
   function close() {
@@ -40,7 +51,7 @@
   }
 </script>
 
-<div class="window" class:closing={isClosing} aria-modal="true" role="dialog" aria-label={title}>
+<div class="window" class:closing={isClosing} class:no-animate={noAnimate} aria-modal="true" role="dialog" aria-label={title}>
   <!-- Minimal top bar -->
   <header class="titlebar" style={accentColor ? `--accent: ${accentColor}` : ''}>
     {#if icon}
@@ -75,6 +86,11 @@
 
   .window.closing {
     animation: window-out 200ms var(--ease-out) both;
+  }
+
+  /* Skip slide-in when arriving from another app page — appear instantly */
+  .window.no-animate {
+    animation: none;
   }
 
   @keyframes window-in {
