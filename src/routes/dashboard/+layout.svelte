@@ -1,96 +1,151 @@
 <script lang="ts">
-	import type { LayoutData } from './$types';
-	let { children, data }: { children: import('svelte').Snippet; data: LayoutData } = $props();
+  import AppWindow from '$lib/components/AppWindow.svelte';
+  import DashboardSidebar from '$lib/components/dashboard/DashboardSidebar.svelte';
+  import type { LayoutData } from './$types';
+
+  let { children, data }: { children: import('svelte').Snippet; data: LayoutData } = $props();
+
+  let sidebarOpen = $state(false);
 </script>
 
-<div class="dashboard">
-	<nav class="sidebar">
-		<div class="sidebar-header">
-			<span class="site-name">ceza.ro admin</span>
-			<span class="user">{data.user.username}</span>
-		</div>
-		<ul class="nav-list" role="list">
-			<li><a href="/dashboard/posts">Posts</a></li>
-			<li><a href="/dashboard/photos">Photos</a></li>
-			<li><a href="/dashboard/music">Music</a></li>
-			<li><a href="/login" class="logout">Log out</a></li>
-		</ul>
-	</nav>
-	<main class="content">
-		{@render children()}
-	</main>
-</div>
+<AppWindow title="Dashboard" icon="/icons/profile.svg" scrollable={false}>
+  <div class="shell">
+    <!-- Desktop sidebar — hidden on mobile via CSS -->
+    <div class="sidebar-wrap">
+      <DashboardSidebar username={data.user.username} />
+    </div>
+
+    <!-- Content area -->
+    <div class="content-area">
+      <!-- Mobile nav trigger -->
+      <button
+        class="menu-btn"
+        onclick={() => (sidebarOpen = true)}
+        aria-label="Open navigation"
+        aria-expanded={sidebarOpen}
+      >
+        <span></span><span></span><span></span>
+      </button>
+
+      <div class="content-inner">
+        {@render children()}
+      </div>
+    </div>
+  </div>
+
+  <!-- Mobile sidebar overlay — rendered at layout level so it covers full AppWindow body -->
+  {#if sidebarOpen}
+    <div class="mobile-overlay" role="dialog" aria-modal="true" aria-label="Navigation">
+      <button
+        class="overlay-backdrop"
+        onclick={() => (sidebarOpen = false)}
+        tabindex="-1"
+        aria-hidden="true"
+      ></button>
+      <div class="overlay-panel">
+        <DashboardSidebar
+          username={data.user.username}
+          onclose={() => (sidebarOpen = false)}
+        />
+      </div>
+    </div>
+  {/if}
+</AppWindow>
 
 <style>
-	.dashboard {
-		position: relative;
-		z-index: var(--z-content);
-		display: flex;
-		height: 100vh;
-		background: #f5f5f5;
-	}
+  /* ── Shell ────────────────────────────────────────────────────────── */
+  .shell {
+    display: flex;
+    height: 100%;
+    overflow: hidden;
+  }
 
-	.sidebar {
-		width: 200px;
-		background: white;
-		border-right: 1px solid #e5e5e5;
-		flex-shrink: 0;
-		display: flex;
-		flex-direction: column;
-		padding: 16px 0;
-	}
+  /* ── Desktop sidebar ──────────────────────────────────────────────── */
+  .sidebar-wrap {
+    height: 100%;
+    flex-shrink: 0;
+  }
 
-	.sidebar-header {
-		padding: 0 16px 16px;
-		border-bottom: 1px solid #e5e5e5;
-		margin-bottom: 8px;
-		display: flex;
-		flex-direction: column;
-		gap: 4px;
-	}
+  /* ── Content area ─────────────────────────────────────────────────── */
+  .content-area {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    background: rgba(255, 255, 255, 0.65);
+    position: relative;
+  }
 
-	.site-name {
-		font-family: 'Lexend', sans-serif;
-		font-size: 13px;
-		font-weight: 500;
-		color: #111;
-	}
+  .content-inner {
+    flex: 1;
+    overflow-y: auto;
+    padding: 32px;
+    padding-bottom: calc(var(--taskbar-height) + var(--taskbar-margin, 16px) * 2 + 64px);
+  }
 
-	.user {
-		font-family: 'Lexend', sans-serif;
-		font-size: 11px;
-		color: #888;
-	}
+  /* ── Mobile hamburger ─────────────────────────────────────────────── */
+  .menu-btn {
+    display: none;
+    flex-direction: column;
+    gap: 4px;
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 12px 16px;
+    flex-shrink: 0;
+    align-self: flex-start;
+  }
 
-	.nav-list {
-		list-style: none;
-		padding: 0;
-		flex: 1;
-	}
+  .menu-btn span {
+    display: block;
+    width: 18px;
+    height: 2px;
+    background: rgba(0, 0, 0, 0.55);
+    border-radius: 1px;
+  }
 
-	.nav-list a {
-		display: block;
-		padding: 8px 16px;
-		font-family: 'Lexend', sans-serif;
-		font-size: 13px;
-		color: #333;
-		text-decoration: none;
-		transition: background 150ms ease;
-		border-radius: 6px;
-		margin: 2px 8px;
-	}
+  /* ── Mobile overlay ───────────────────────────────────────────────── */
+  .mobile-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    display: flex;
+  }
 
-	.nav-list a:hover {
-		background: #f0f0f0;
-	}
+  .overlay-backdrop {
+    position: absolute;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.35);
+    border: none;
+    cursor: default;
+  }
 
-	.logout {
-		color: #cc0000 !important;
-	}
+  .overlay-panel {
+    position: relative;
+    z-index: 1;
+    height: 100%;
+    box-shadow: 4px 0 24px rgba(0, 0, 0, 0.15);
+    animation: slide-in 220ms var(--ease-out) both;
+  }
 
-	.content {
-		flex: 1;
-		overflow-y: auto;
-		padding: 32px;
-	}
+  @keyframes slide-in {
+    from { transform: translateX(-100%); }
+    to   { transform: translateX(0); }
+  }
+
+  /* ── Mobile breakpoint ────────────────────────────────────────────── */
+  @media (max-width: 640px) {
+    .sidebar-wrap {
+      display: none;
+    }
+
+    .menu-btn {
+      display: flex;
+    }
+
+    .content-inner {
+      padding: 16px;
+      padding-bottom: calc(var(--taskbar-height) + var(--taskbar-margin, 16px) * 2 + 48px);
+    }
+  }
 </style>
