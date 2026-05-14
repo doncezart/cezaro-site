@@ -43,7 +43,7 @@ note
 note_translation
   id                   serial PK
   note_id              → note.id (CASCADE DELETE)
-  lang                 → site_language.code (CASCADE RESTRICT)
+  lang                 → site_language.code (RESTRICT on delete — deletion of a language with existing translations is blocked at the app layer before the DB is touched; see §11)
   slug                 text NOT NULL UNIQUE (globally unique across all langs)
   title                text NOT NULL DEFAULT 'Untitled Note'
   description          text          (SEO / card preview only — never shown in reader)
@@ -57,7 +57,7 @@ note_translation
 
 **Auto-slug rules:**
 - Derived from title via: lowercase → strip diacritics → replace non-alphanumeric with `-` → deduplicate dashes → truncate to 80 chars.
-- For "Untitled Note" title: `untitled-{cuid2}` (always unique, multiple untitled notes are fine).
+- For "Untitled Note" title: `untitled-{cuid2}` (always unique, multiple untitled notes are fine). Requires the `@paralleldrive/cuid2` package.
 - Slugs are per-translation, so `/notes/en/my-post` and `/notes/ro/articolul-meu` can refer to the same note.
 
 ```
@@ -187,7 +187,18 @@ No right sidebar on the index. The main panel has the full remaining width to la
 
 3. Notes with multiple categories appear under their **primary category only** (the `note_category` row with `position = 0`) to avoid duplicate cards. The category breadcrumb on the card still shows all assigned categories.
 
-**Server load** (`/notes/[lang]/+page.server.ts`): queries all published `note_translation` for the given `lang`, joined with `note` (highlighted), `note_category` → `category` → `category_translation` (name for `lang`), and `note_tag` → `tag` → `tag_translation`. Applies sort from `?sort` param. Returns structured data: highlighted notes array + category tree with notes nested inside.
+**Server load** (`/notes/[lang]/+page.server.ts`): queries all `note_translation` with `status = 'published'` for the given `lang` (unlisted notes are excluded from the index — they are only accessible via direct URL), joined with `note` (highlighted), `note_category` → `category` → `category_translation` (name for `lang`), and `note_tag` → `tag` → `tag_translation`. Applies sort from `?sort` param.
+
+**Query params handled by the index page:**
+- `?sort=date|alpha|time` — sort order. Default: `date`.
+- `?category=<slug>` — when navigating from a note's category breadcrumb, the main panel auto-scrolls to that category section and expands it. Handled client-side via `scrollIntoView` on mount.
+- `?tag=<slug>` — when navigating from a note's tag badge, the main panel filters cards to only show notes with that tag. A dismissible filter chip appears above the content: `Filtered by tag: {name}  ×`. Clearing it removes `?tag` from the URL. Filter is applied client-side on the already-loaded data.
+
+Returns structured data: highlighted notes array + category tree with notes nested inside.
+
+### 3.2 Mobile (`< 768px`)
+
+Left sidebar collapses. A folder/tree icon in the AppWindow title bar opens it as a slide-in overlay (full-height, `280px` wide, semi-transparent backdrop, tap-outside to close). The main panel becomes full-width. Sort control moves into the overlay sidebar. The highlighted strip and folder sections stack vertically at full width. Cards switch from grid to single-column.
 
 ---
 
@@ -209,7 +220,7 @@ Three-column layout inside `<AppWindow>`:
 └──────────────┴──────────────────────────────────┴────────────────────┘
 ```
 
-**Left sidebar** — same folder tree as the index, same language switcher. Current note's category is auto-expanded, current note is highlighted (bold or accent color) in its folder. This is purely a navigation sidebar. The language switcher at the top links to the same note in the other language (if a translation exists; if not, the other-lang button is greyed out and links to `/notes/[lang]`).
+**Left sidebar** — same folder tree as the index, same language switcher, same sort control. Current note's category is auto-expanded, current note is highlighted (bold or accent color) in its folder. This is purely a navigation sidebar. The language switcher at the top links to the same note in the other language (if a translation exists; if not, the other-lang button is greyed out and links to `/notes/[lang]`).
 
 **Center content panel**:
 - `max-width: 680px`, `margin: 0 auto`, `padding: 48px 24px`.
@@ -232,6 +243,11 @@ Three-column layout inside `<AppWindow>`:
 - Right sidebar background: same `rgba(0,0,0,0.04)` as left, left border `1px solid rgba(0,0,0,0.08)`.
 
 **AppWindow title**: set to the note's title (passed as `title` prop to `<AppWindow>`).
+
+**Public visibility rules:**
+- `published` — appears in index, in feeds, in suggested next read, fully indexed by search engines.
+- `unlisted` — accessible via direct URL (`/notes/[lang]/[slug]`) but not shown in the index, not in feeds, not in suggested next read. `<meta name="robots" content="noindex, nofollow" />`. The left sidebar on the note page does not show unlisted notes in the folder tree.
+- `draft` — only accessible from the dashboard. Any direct URL returns a 404 to unauthenticated users (server load checks `status !== 'draft' || locals.user`).
 
 ### 4.2 Mobile (`< 768px`)
 
@@ -304,6 +320,8 @@ Each row represents one `note`. The "Language(s)" column shows badges for each e
 Filters above the table: Status (All / Draft / Published / Unlisted), Language, Category, text search on title. All client-side `$state` driven.
 
 Delete is a `<form method="POST" action="?/delete">` with `note_id`. `use:enhance` adds a confirmation dialog.
+
+**Delete cascade:** The `?/delete` server action deletes the `note` row (DB cascade handles all child rows), then calls `deleteFromR2` for every `note_media.url` associated with that note. R2 cleanup runs in parallel (`Promise.all`). If any R2 deletion fails it is logged but does not block the DB delete — orphaned R2 files are acceptable over leaving the DB in an inconsistent state.
 
 "New note" button in `DashSectionHeader` navigates to `/dashboard/notes/new`.
 
@@ -492,6 +510,8 @@ A simple table of `site_language` rows: Code, Name, Enabled toggle, Position (dr
 
 The sidebar's language switcher and the editor's language tabs are both driven from the `site_language` table (loaded in root `+layout.server.ts` and passed via `data.languages`).
 
+**Dashboard sidebar update:** The existing dashboard sidebar nav (defined in §4 of the dashboard design spec) gains a new **Settings** section at the bottom (above the logout button) with one item: `⚙ Languages → /dashboard/settings/languages`. This requires updating `DashboardSidebar.svelte` and the sidebar nav items array.
+
 ---
 
 ## 12. Files Changed / Created
@@ -531,11 +551,12 @@ The sidebar's language switcher and the editor's language tabs are both driven f
 - `src/lib/server/db/schema.ts` — replace `post` table with the new normalized schema
 - `src/routes/notes/+page.server.js` — unchanged (redirect still valid)
 - `src/routes/dashboard/notes/+page.svelte` — rewritten
+- `src/lib/components/dashboard/DashboardSidebar.svelte` — add Settings section with Languages nav item
 - `drizzle.config.ts` — unchanged
 - `.env.example` — add `ANTHROPIC_API_KEY=`, `ANTHROPIC_MODEL=claude-3-5-haiku-latest`
 
 ### New Drizzle migration
-- `migrations/0002_notes_normalized.sql` — generated via `pnpm db:generate`, applied via `pnpm db:push`
+- `migrations/000N_notes_normalized.sql` — generated via `pnpm db:generate` (N = next sequential migration number), applied via `pnpm db:push`
 
 ---
 
@@ -543,7 +564,7 @@ The sidebar's language switcher and the editor's language tabs are both driven f
 
 | Question | Decision |
 |---|---|
-| Multiple untitled notes | Allowed — slug = `untitled-{cuid2}`, unique per creation |
+| Multiple untitled notes | Allowed — slug = `untitled-{cuid2}`, unique per creation. Requires `@paralleldrive/cuid2`. |
 | Slug uniqueness scope | Global (across all languages) |
 | Category on index: note in multiple categories | Card appears under first category only |
 | Prev/next post navigation | Omitted (YAGNI) |
