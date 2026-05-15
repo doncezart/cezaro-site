@@ -27,13 +27,70 @@
 
 <svelte:head>
   <title>{t.title} — ceza.ro</title>
+
   {#if t.description}
     <meta name="description" content={t.description} />
   {/if}
-  {#if t.status !== 'published'}
-    <meta name="robots" content="noindex, nofollow" />
-  {:else}
+
+  {#if t.status === 'published'}
     <meta name="robots" content="index, follow" />
+    <link rel="canonical" href="https://ceza.ro/notes/{data.lang}/{t.slug}" />
+
+    <!-- Open Graph -->
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content={t.title} />
+    {#if t.description}
+      <meta property="og:description" content={t.description} />
+    {/if}
+    <meta property="og:url" content="https://ceza.ro/notes/{data.lang}/{t.slug}" />
+    <meta property="og:site_name" content="ceza.ro" />
+    {#if t.publishedAt}
+      <meta property="article:published_time" content={new Date(t.publishedAt).toISOString()} />
+    {/if}
+    <meta property="article:modified_time" content={new Date(t.updatedAt).toISOString()} />
+    {#each data.tags as tag (tag.id)}
+      <meta property="article:tag" content={tag.name} />
+    {/each}
+
+    <!-- hreflang: current lang -->
+    <link rel="alternate" hreflang={data.lang} href="https://ceza.ro/notes/{data.lang}/{t.slug}" />
+    <!-- hreflang: sibling translations -->
+    {#each data.otherTranslations as sibling (sibling.lang)}
+      <link rel="alternate" hreflang={sibling.lang} href="https://ceza.ro/notes/{sibling.lang}/{sibling.slug}" />
+    {/each}
+    <!-- x-default: point to English slug if available, else current -->
+    {#if data.lang === 'en'}
+      <link rel="alternate" hreflang="x-default" href="https://ceza.ro/notes/en/{t.slug}" />
+    {:else}
+      {@const enSibling = data.otherTranslations.find((s) => s.lang === 'en')}
+      {#if enSibling}
+        <link rel="alternate" hreflang="x-default" href="https://ceza.ro/notes/en/{enSibling.slug}" />
+      {:else}
+        <link rel="alternate" hreflang="x-default" href="https://ceza.ro/notes/{data.lang}/{t.slug}" />
+      {/if}
+    {/if}
+
+    <!-- JSON-LD -->
+    {@html `<script type="application/ld+json">${JSON.stringify({
+      '@context': 'https://schema.org',
+      '@type': 'Article',
+      headline: t.title,
+      description: t.description ?? undefined,
+      datePublished: t.publishedAt ? new Date(t.publishedAt).toISOString() : undefined,
+      dateModified: new Date(t.updatedAt).toISOString(),
+      author: { '@type': 'Person', name: 'Cezar Gabriel', url: 'https://ceza.ro' },
+      inLanguage: data.lang,
+    })}</script>`}
+
+    <!-- Feed discovery -->
+    <link rel="alternate" type="application/rss+xml"
+          title="ceza.ro notes ({data.lang})"
+          href="https://ceza.ro/notes/{data.lang}/rss.xml" />
+    <link rel="alternate" type="application/atom+xml"
+          title="ceza.ro notes ({data.lang})"
+          href="https://ceza.ro/notes/{data.lang}/atom.xml" />
+  {:else}
+    <meta name="robots" content="noindex, nofollow" />
   {/if}
 </svelte:head>
 
