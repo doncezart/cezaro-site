@@ -11,15 +11,18 @@
 
   const navItems = [
     { href: '/dashboard',         label: 'Overview', icon: '/icons/star-true.svg', exact: true },
-    { href: '/dashboard/notes',   label: 'Notes',    icon: '/icons/notes.svg'               },
     { href: '/dashboard/media',   label: 'Media',    icon: '/icons/photos.svg'              },
     { href: '/dashboard/music',   label: 'Music',    icon: '/icons/music.svg'               },
     { href: '/dashboard/desktop', label: 'Desktop',  icon: '/icons/home.svg'                },
   ];
 
-  const settingsItems = [
-    { href: '/dashboard/settings/languages', label: 'Languages', icon: '/icons/settings.svg' }
+  const notesSubItems = [
+    { href: '/dashboard/notes',             label: 'All Notes',  exact: true },
+    { href: '/dashboard/notes/categories',  label: 'Categories'              },
+    { href: '/dashboard/settings/languages', label: 'Languages'              },
   ];
+
+  let notesOpen = $derived(page.url.pathname.startsWith('/dashboard/notes') || page.url.pathname.startsWith('/dashboard/settings/languages'));
 
   function isActive(item: { href: string; exact?: boolean }): boolean {
     if (item.exact) return page.url.pathname === item.href;
@@ -47,26 +50,36 @@
         </a>
       </li>
     {/each}
-  </ul>
 
-  <div class="settings-section">
-    <span class="settings-label">Settings</span>
-    <ul class="nav-list" role="list">
-      {#each settingsItems as item}
-        <li>
-          <a
-            href={item.href}
-            class="nav-item"
-            class:active={isActive(item)}
-            onclick={onclose}
-          >
-            <img src={item.icon} alt="" class="nav-icon" width="18" height="18" aria-hidden="true" />
-            <span>{item.label}</span>
-          </a>
-        </li>
-      {/each}
-    </ul>
-  </div>
+    <!-- Notes with expandable sub-menu -->
+    <li>
+      <a
+        href="/dashboard/notes"
+        class="nav-item"
+        class:active={page.url.pathname.startsWith('/dashboard/notes')}
+        onclick={onclose}
+      >
+        <img src="/icons/notes.svg" alt="" class="nav-icon" width="18" height="18" aria-hidden="true" />
+        <span>Notes</span>
+        <span class="chevron" class:chevron--open={notesOpen}>›</span>
+      </a>
+
+      {#if notesOpen}
+        <ul class="sub-list" role="list">
+          {#each notesSubItems as sub}
+            <li>
+              <a
+                href={sub.href}
+                class="sub-item"
+                class:active={isActive(sub)}
+                onclick={onclose}
+              >{sub.label}</a>
+            </li>
+          {/each}
+        </ul>
+      {/if}
+    </li>
+  </ul>
 
   <div class="bottom">
     <form method="POST" action="/login?/logout">
@@ -113,6 +126,7 @@
     list-style: none;
     padding: 8px;
     flex: 1;
+    margin: 0;
   }
 
   .nav-item {
@@ -148,6 +162,44 @@
     flex-shrink: 0;
   }
 
+  .chevron {
+    margin-left: auto;
+    font-size: 16px;
+    color: rgba(0,0,0,0.3);
+    line-height: 1;
+    transition: transform 0.15s;
+    display: inline-block;
+    transform: rotate(0deg);
+  }
+  .chevron--open {
+    transform: rotate(90deg);
+  }
+
+  /* Sub-menu */
+  .sub-list {
+    list-style: none;
+    margin: 0 0 4px 0;
+    padding: 0 0 0 28px;
+  }
+  .sub-item {
+    display: block;
+    padding: 5px 10px;
+    border-radius: 6px;
+    font-family: 'Lexend', sans-serif;
+    font-size: 12px;
+    color: rgba(0, 0, 0, 0.55);
+    text-decoration: none;
+    transition: background 120ms ease;
+  }
+  .sub-item:hover {
+    background: rgba(0, 0, 0, 0.05);
+    color: #1a1a1a;
+  }
+  .sub-item.active {
+    color: #1a1a1a;
+    font-weight: 500;
+  }
+
   .bottom {
     padding: 12px 8px;
     border-top: 1px solid rgba(0, 0, 0, 0.08);
@@ -170,22 +222,5 @@
 
   .logout-btn:hover {
     background: rgba(204, 34, 0, 0.06);
-  }
-
-  .settings-section {
-    margin-top: auto;
-    padding: 8px 0 0;
-    border-top: 1px solid rgba(0, 0, 0, 0.08);
-  }
-
-  .settings-label {
-    display: block;
-    padding: 8px 16px 4px;
-    font-family: 'Lexend', sans-serif;
-    font-size: 10px;
-    font-weight: 500;
-    color: rgba(0, 0, 0, 0.35);
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
   }
 </style>

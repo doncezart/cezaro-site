@@ -60,10 +60,10 @@
     const { default: StarterKit } = await import('@tiptap/starter-kit');
     const { default: TaskList } = await import('@tiptap/extension-task-list');
     const { default: TaskItem } = await import('@tiptap/extension-task-item');
-    const { default: Table } = await import('@tiptap/extension-table');
-    const { default: TableRow } = await import('@tiptap/extension-table-row');
-    const { default: TableHeader } = await import('@tiptap/extension-table-header');
-    const { default: TableCell } = await import('@tiptap/extension-table-cell');
+    const { Table } = await import('@tiptap/extension-table');
+    const { TableRow } = await import('@tiptap/extension-table-row');
+    const { TableHeader } = await import('@tiptap/extension-table-header');
+    const { TableCell } = await import('@tiptap/extension-table-cell');
     const { default: Link } = await import('@tiptap/extension-link');
     const { default: Image } = await import('@tiptap/extension-image');
     const { default: CodeBlockLowlight } = await import('@tiptap/extension-code-block-lowlight');
