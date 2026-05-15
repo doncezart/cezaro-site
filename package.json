@@ -18,7 +18,8 @@
 		"db:migrate": "drizzle-kit migrate",
 		"db:studio": "drizzle-kit studio",
 		"wallpapers:blur": "node scripts/generate-blur-hashes.js",
-		"seed:user": "node --env-file=.env scripts/seed-user.js"
+		"seed:user": "node --env-file=.env scripts/seed-user.js",
+		"seed:languages": "node --env-file=.env scripts/seed-languages.js"
 	},
 	"devDependencies": {
 		"@eslint/compat": "^2.1.0",
