@@ -52,7 +52,7 @@
   <meta name="description" content="Notes, essays, and thoughts by Cezar Gabriel." />
 </svelte:head>
 
-<AppWindow title="Notes" icon="/icons/notes.svg">
+<AppWindow title="Notes" icon="/icons/notes.svg" scrollable={false}>
   <div class="notes-layout">
     <aside class="sidebar" class:sidebar--open={sidebarOpen}>
       <button class="sidebar-close" onclick={() => (sidebarOpen = false)} aria-label="Close sidebar">
@@ -143,6 +143,7 @@
     border-right: 1px solid rgba(0, 0, 0, 0.08);
     overflow-y: auto;
     padding: 16px 8px;
+    padding-bottom: calc(var(--taskbar-height, 60px) + var(--taskbar-margin, 16px) * 2 + 16px);
     display: flex;
     flex-direction: column;
     gap: 4px;
@@ -179,7 +180,8 @@
   .main-panel {
     grid-area: main;
     overflow-y: auto;
-    padding: 24px 28px 48px;
+    padding: 24px 28px;
+    padding-bottom: calc(var(--taskbar-height, 60px) + var(--taskbar-margin, 16px) * 2 + 32px);
   }
   .menu-btn {
     display: none;

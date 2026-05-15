@@ -94,7 +94,7 @@
   {/if}
 </svelte:head>
 
-<AppWindow title={t.title} icon="/icons/notes.svg">
+<AppWindow title={t.title} icon="/icons/notes.svg" scrollable={false}>
   <div class="note-layout">
 
     <aside class="sidebar" class:sidebar--open={sidebarOpen}>
@@ -212,6 +212,7 @@
     border-right: 1px solid rgba(0, 0, 0, 0.08);
     overflow-y: auto;
     padding: 16px 10px;
+    padding-bottom: calc(var(--taskbar-height, 60px) + var(--taskbar-margin, 16px) * 2 + 16px);
     display: flex;
     flex-direction: column;
     gap: 12px;
@@ -232,6 +233,7 @@
     grid-area: content;
     overflow-y: auto;
     padding: 48px 24px;
+    padding-bottom: calc(var(--taskbar-height, 60px) + var(--taskbar-margin, 16px) * 2 + 32px);
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -341,6 +343,7 @@
     background: rgba(0, 0, 0, 0.03);
     border-left: 1px solid rgba(0, 0, 0, 0.08);
     overflow-y: auto;
+    padding-bottom: calc(var(--taskbar-height, 60px) + var(--taskbar-margin, 16px) * 2 + 16px);
   }
   @media (max-width: 768px) {
     .note-layout {

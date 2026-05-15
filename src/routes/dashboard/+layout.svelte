@@ -77,6 +77,7 @@
   }
 
   .content-inner {
+    position: relative;
     flex: 1;
     overflow-y: auto;
     padding: 32px;

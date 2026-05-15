@@ -360,9 +360,10 @@
 
 <style>
   .editor-shell {
+    position: absolute;
+    inset: 0;
     display: flex;
     flex-direction: column;
-    height: 100%;
     overflow: hidden;
     font-family: Lexend, sans-serif;
   }

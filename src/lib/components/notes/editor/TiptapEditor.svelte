@@ -87,6 +87,9 @@
 
   async function switchToVisual() {
     const md = cmView ? cmView.state.doc.toString() : '';
+    // Destroy cmView so it's remounted fresh in the new rawEl next time
+    cmView?.destroy();
+    cmView = null;
     mode = 'visual';
     await tick();
     if (editor) editor.commands.setContent(md);
@@ -172,7 +175,7 @@
               lineHeight: '1.65',
               overflow: 'auto',
             },
-            '.cm-content': { padding: '24px 40px', minHeight: '400px' },
+            '.cm-content': { padding: '12px 24px 12px 6px', minHeight: '400px' },
             '.cm-gutters': { background: 'rgba(0,0,0,0.02)', borderRight: '1px solid rgba(0,0,0,0.07)', color: 'rgba(0,0,0,0.25)' },
             '.cm-activeLine': { background: 'rgba(0,0,0,0.025)' },
             '.cm-activeLineGutter': { background: 'rgba(0,0,0,0.04)' },
