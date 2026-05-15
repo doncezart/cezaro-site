@@ -1,101 +1,272 @@
 <script lang="ts">
-	import AppWindow from '$lib/components/AppWindow.svelte';
+  import { onMount } from 'svelte';
+  import { page } from '$app/state';
+  import AppWindow from '$lib/components/AppWindow.svelte';
+  import NoteCard from '$lib/components/notes/NoteCard.svelte';
+  import FolderTree from '$lib/components/notes/FolderTree.svelte';
+  import LanguageToggle from '$lib/components/notes/LanguageToggle.svelte';
+  import type { PageData } from './$types';
+
+  let { data }: { data: PageData } = $props();
+
+  let tagFilter = $derived(page.url.searchParams.get('tag') ?? null);
+
+  let filteredGroups = $derived(
+    tagFilter
+      ? data.groups
+          .map((g) => ({
+            ...g,
+            notes: g.notes.filter((n) => n.tags.some((t) => t.slug === tagFilter)),
+          }))
+          .filter((g) => g.notes.length > 0)
+      : data.groups,
+  );
+
+  let tagFilterName = $derived(
+    tagFilter
+      ? (data.groups
+          .flatMap((g) => g.notes)
+          .flatMap((n) => n.tags)
+          .find((t) => t.slug === tagFilter)?.name ?? tagFilter)
+      : null,
+  );
+
+  let sidebarOpen = $state(false);
+
+  onMount(() => {
+    const catSlug = page.url.searchParams.get('category');
+    if (!catSlug) return;
+    const el = document.getElementById(`cat-${catSlug}`);
+    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+
+  function clearTagFilter() {
+    const url = new URL(page.url);
+    url.searchParams.delete('tag');
+    window.location.href = url.toString();
+  }
 </script>
-<svelte:head><title>Notes — ceza.ro</title></svelte:head>
+
+<svelte:head>
+  <title>Notes — ceza.ro</title>
+  <meta name="description" content="Notes, essays, and thoughts by Cezar Gabriel." />
+</svelte:head>
+
 <AppWindow title="Notes" icon="/icons/notes.svg">
-	<article class="note">
-		<h1>Design is never done</h1>
-		<p class="date">May 12, 2026 · 14 min read</p>
+  <div class="notes-layout">
+    <aside class="sidebar" class:sidebar--open={sidebarOpen}>
+      <button class="sidebar-close" onclick={() => (sidebarOpen = false)} aria-label="Close sidebar">
+        ✕
+      </button>
 
-		<p>There's a particular kind of exhaustion that comes after you've shipped something. Not the good tiredness from physical effort, but the hollow kind — the kind where you open the thing you made, stare at it, and immediately see every single flaw you couldn't see while you were building it.</p>
+      <div class="sidebar-section">
+        <LanguageToggle languages={data.languages} currentLang={data.lang} />
+      </div>
 
-		<p>I've shipped dozens of things over the years. Logos, websites, UI kits, motion pieces, brand systems. And every single time, within 48 hours of it being "done," I find myself making a list. Small fixes. Better spacing. That one color that's slightly off. The button label that could be three words shorter. The header font that works but doesn't <em>sing</em>.</p>
+      <div class="sidebar-section">
+        <div class="sidebar-label">Sort</div>
+        <div class="sort-control">
+          <a class="sort-btn" class:sort-btn--active={data.sort === 'date'} href="?sort=date">Date</a>
+          <a class="sort-btn" class:sort-btn--active={data.sort === 'alpha'} href="?sort=alpha">A–Z</a>
+          <a class="sort-btn" class:sort-btn--active={data.sort === 'time'} href="?sort=time">Time</a>
+        </div>
+      </div>
 
-		<p>At some point I stopped calling this a problem. It's not perfectionism in the destructive sense — it's just design. Design is a discipline that exists in motion. The moment you freeze it, it starts dying. You can't finish a typeface; you can only abandon it. You can't finish a brand; you can only stop working on it.</p>
+      <div class="sidebar-section sidebar-section--tree">
+        <FolderTree groups={data.groups} lang={data.lang} />
+      </div>
+    </aside>
 
-		<h2>The myth of completion</h2>
+    {#if sidebarOpen}
+      <div
+        class="sidebar-backdrop"
+        role="button"
+        tabindex="-1"
+        aria-label="Close sidebar"
+        onclick={() => (sidebarOpen = false)}
+        onkeydown={(e) => e.key === 'Enter' && (sidebarOpen = false)}
+      ></div>
+    {/if}
 
-		<p>We invented shipping deadlines because clients need deliverables and teams need closure. But the artifact itself doesn't know it's been shipped. The layout doesn't care that you've invoiced and archived the project. It just keeps existing, in whatever state you left it, flaws included.</p>
+    <main class="main-panel">
+      <button class="menu-btn" onclick={() => (sidebarOpen = true)} aria-label="Open sidebar">
+        ☰
+      </button>
 
-		<p>This is why I've started thinking less about "finishing" things and more about "releasing" them. A release is a snapshot. It says: this is what this was, at this moment, given these constraints. It doesn't say: this is perfect. It doesn't say: this won't change. It says: this is what I had to offer right now.</p>
+      {#if tagFilter && tagFilterName}
+        <div class="tag-chip">
+          Filtered by tag: <strong>{tagFilterName}</strong>
+          <button class="tag-chip__clear" onclick={clearTagFilter} aria-label="Clear tag filter">×</button>
+        </div>
+      {/if}
 
-		<p>The distinction matters more than it sounds. Perfectionism comes from treating a release like a final statement. Craft comes from treating it like a log entry.</p>
+      {#if data.highlighted.length > 0}
+        <section class="section">
+          <h2 class="section-heading">Highlighted</h2>
+          <div class="card-grid">
+            {#each data.highlighted as note (note.noteId)}
+              <NoteCard {note} lang={data.lang} />
+            {/each}
+          </div>
+        </section>
+      {/if}
 
-		<h2>What I keep relearning</h2>
+      {#each filteredGroups as group (group.categoryId)}
+        <section class="section" id="cat-{group.categorySlug ?? 'uncategorized'}">
+          <h2 class="section-heading">{group.categoryName} <span class="section-count">({group.notes.length})</span></h2>
+          <div class="card-grid">
+            {#each group.notes as note (note.noteId)}
+              <NoteCard {note} lang={data.lang} />
+            {/each}
+          </div>
+        </section>
+      {/each}
 
-		<p>Every year or so I go back through old projects. Sometimes years old. I'm always surprised by two things in equal measure: how much I cringe at old decisions, and how much I can see that I was genuinely trying. The cringe is useful. The seeing-the-trying is important.</p>
-
-		<p>The cringe means your eye has moved ahead of your hand. That's good. That's growth. The danger is mistaking the cringe for evidence that the work was worthless. It wasn't. It was the exact work that got your eye to where it is now.</p>
-
-		<p>If I hadn't made every terrible logo I made between 2014 and 2018, I wouldn't be able to see why they're terrible. And I wouldn't be able to make better ones. The gap between taste and execution closes slowly, painfully, and only through repetition.</p>
-
-		<h2>On restraint</h2>
-
-		<p>The older I get, the more I find myself reaching for less. Fewer typefaces. Fewer colors. Tighter grids. More white space. This isn't minimalism as aesthetic — it's minimalism as discipline. Every element you add is something you have to justify. Every thing you remove is a decision to trust the remaining elements to carry the weight.</p>
-
-		<p>Restraint is harder than elaboration. Adding things feels like work. Removing things feels like destruction. But most over-designed work is over-designed because the designer didn't trust the simpler version. Didn't believe that a single well-chosen typeface at the right size could be enough. Kept adding until the noise felt like richness.</p>
-
-		<p>Some of the most beautiful things I've seen were almost nothing. A page with a single justified paragraph set in Garamond. A poster that was eighty percent negative space. An icon that was two strokes. The restraint is the thing. The restraint <em>is</em> the design.</p>
-
-		<h2>Tools are not neutral</h2>
-
-		<p>Every tool has an aesthetic. Figma has an aesthetic. Illustrator has an aesthetic. Even CSS has an aesthetic — the things it makes easy tend to appear more often. The default border-radius. The default shadow. The default transition timing.</p>
-
-		<p>When I catch myself making something that looks like "a Figma thing" rather than a considered thing, I know I've been lazy. Not lazy in the bad sense — sometimes you need to move fast and defaults are fine. But lazy in the sense that the tool made a decision and I didn't notice.</p>
-
-		<p>Good design is making the tool disappear. Bad design is when you can see what software made it.</p>
-
-		<h2>The work is the notes</h2>
-
-		<p>I started keeping design notes a couple years ago. Not a portfolio, not a process blog — just notes. Things I noticed. Questions I couldn't answer yet. Observations about work I admired and why. Frustrations with my own limitations.</p>
-
-		<p>The notes are, I think, the most honest record of what I actually believe about design. More honest than the finished work, which is shaped by briefs and clients and deadlines. The notes are just me thinking out loud, with no audience, following threads wherever they go.</p>
-
-		<p>This is one of those notes.</p>
-
-		<p>If you're reading this, hello. I didn't really write it for you. But I hope something in it was useful anyway.</p>
-	</article>
+      {#if filteredGroups.length === 0 && data.highlighted.length === 0}
+        <p class="empty">No notes yet.</p>
+      {/if}
+    </main>
+  </div>
 </AppWindow>
 
 <style>
-	.note {
-		max-width: 680px;
-		margin: 0 auto;
-		padding: 48px 24px 0;
-		font-family: 'Lexend', sans-serif;
-		color: rgba(0, 0, 0, 0.82);
-	}
-
-	.note h1 {
-		font-size: 28px;
-		font-weight: 600;
-		line-height: 1.25;
-		margin-bottom: 8px;
-	}
-
-	.note .date {
-		font-size: 12px;
-		font-weight: 300;
-		color: rgba(0, 0, 0, 0.4);
-		margin-bottom: 36px;
-	}
-
-	.note h2 {
-		font-size: 18px;
-		font-weight: 500;
-		margin-top: 40px;
-		margin-bottom: 12px;
-	}
-
-	.note p {
-		font-size: 16px;
-		font-weight: 300;
-		line-height: 1.75;
-		margin-bottom: 20px;
-	}
-
-	.note em {
-		font-style: italic;
-		color: rgba(0, 0, 0, 0.95);
-	}
+  .notes-layout {
+    display: grid;
+    grid-template-columns: 220px 1fr;
+    grid-template-areas: 'sidebar main';
+    height: 100%;
+    overflow: hidden;
+  }
+  .sidebar {
+    grid-area: sidebar;
+    background: rgba(0, 0, 0, 0.03);
+    border-right: 1px solid rgba(0, 0, 0, 0.08);
+    overflow-y: auto;
+    padding: 16px 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .sidebar-close { display: none; }
+  .sidebar-section { padding: 0 4px; }
+  .sidebar-section--tree { flex: 1; }
+  .sidebar-label {
+    font-family: Lexend, sans-serif;
+    font-size: 10px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: rgba(0, 0, 0, 0.35);
+    margin-bottom: 4px;
+  }
+  .sort-control {
+    display: flex;
+    gap: 4px;
+    flex-wrap: wrap;
+  }
+  .sort-btn {
+    font-family: Lexend, sans-serif;
+    font-size: 12px;
+    padding: 3px 8px;
+    border-radius: 6px;
+    text-decoration: none;
+    color: rgba(0, 0, 0, 0.55);
+    background: rgba(0, 0, 0, 0.05);
+    transition: background 0.1s;
+  }
+  .sort-btn:hover { background: rgba(0, 0, 0, 0.1); color: #000; }
+  .sort-btn--active { background: #000; color: #fff; }
+  .main-panel {
+    grid-area: main;
+    overflow-y: auto;
+    padding: 24px 28px 48px;
+  }
+  .menu-btn {
+    display: none;
+    background: none;
+    border: none;
+    font-size: 20px;
+    cursor: pointer;
+    margin-bottom: 16px;
+    color: rgba(0, 0, 0, 0.6);
+  }
+  .tag-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(0, 0, 0, 0.07);
+    border-radius: 20px;
+    padding: 5px 12px;
+    font-family: Lexend, sans-serif;
+    font-size: 13px;
+    color: #111;
+    margin-bottom: 20px;
+  }
+  .tag-chip__clear {
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-size: 16px;
+    color: rgba(0, 0, 0, 0.45);
+    line-height: 1;
+    padding: 0;
+  }
+  .section { margin-bottom: 40px; }
+  .section-heading {
+    font-family: Lexend, sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    color: rgba(0, 0, 0, 0.55);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-bottom: 14px;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+    padding-bottom: 6px;
+  }
+  .section-count { font-weight: 400; color: rgba(0, 0, 0, 0.35); }
+  .card-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 12px;
+  }
+  .empty {
+    font-family: Lexend, sans-serif;
+    color: rgba(0, 0, 0, 0.4);
+    font-size: 14px;
+    margin-top: 48px;
+    text-align: center;
+  }
+  @media (max-width: 768px) {
+    .notes-layout {
+      grid-template-columns: 1fr;
+      grid-template-areas: 'main';
+    }
+    .sidebar {
+      position: fixed;
+      top: 0; left: 0; bottom: 0;
+      width: 280px;
+      z-index: 200;
+      transform: translateX(-100%);
+      transition: transform 0.22s ease;
+      background: rgba(255, 255, 255, 0.97);
+      box-shadow: 4px 0 24px rgba(0, 0, 0, 0.12);
+    }
+    .sidebar--open { transform: translateX(0); }
+    .sidebar-close {
+      display: block;
+      background: none; border: none;
+      font-size: 18px; cursor: pointer;
+      align-self: flex-end;
+      color: rgba(0, 0, 0, 0.5);
+      margin-bottom: 8px;
+    }
+    .sidebar-backdrop {
+      position: fixed; inset: 0; z-index: 199;
+      background: rgba(0, 0, 0, 0.3);
+    }
+    .menu-btn { display: block; }
+    .main-panel { padding: 16px 16px 48px; }
+    .card-grid { grid-template-columns: 1fr; }
+  }
 </style>
+
