@@ -41,10 +41,16 @@
   let currentGroupId = $derived(
     groups.find((g) => g.notes.some((n) => n.slug === currentSlug))?.categoryId ?? null,
   );
+
+  let sortedGroups = $derived(
+    [...groups].sort((a, b) =>
+      (a.categoryName ?? '').localeCompare(b.categoryName ?? '')
+    )
+  );
 </script>
 
 <nav class="folder-tree" aria-label="Notes navigation">
-  {#each groups as group (group.categoryId)}
+  {#each sortedGroups as group (group.categoryId)}
     <div class="folder">
       <div
         class="folder__header-row"
@@ -87,13 +93,6 @@
                 href="/notes/{lang}/{note.slug}"
               >
                 <span class="note-title">{note.title}</span>
-                {#if note.publishedAt}
-                  <span class="note-date">
-                    {new Intl.DateTimeFormat('en', { month: 'short', day: 'numeric' }).format(
-                      new Date(note.publishedAt),
-                    )}
-                  </span>
-                {/if}
               </a>
             </li>
           {/each}
@@ -217,10 +216,5 @@
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
-  }
-  .note-date {
-    font-size: 11px;
-    color: rgba(0, 0, 0, 0.35);
-    flex-shrink: 0;
   }
 </style>

@@ -116,6 +116,7 @@
     padding: 0 20px;
     flex-shrink: 0;
     background: none;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.08);
   }
 
   .titlebar-icon {

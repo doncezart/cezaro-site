@@ -63,15 +63,6 @@
         <LanguageToggle languages={data.languages} currentLang={data.lang} />
       </div>
 
-      <div class="sidebar-section">
-        <div class="sidebar-label">Sort</div>
-        <div class="sort-control">
-          <a class="sort-btn" class:sort-btn--active={data.sort === 'date'} href="?sort=date">Date</a>
-          <a class="sort-btn" class:sort-btn--active={data.sort === 'alpha'} href="?sort=alpha">A–Z</a>
-          <a class="sort-btn" class:sort-btn--active={data.sort === 'time'} href="?sort=time">Time</a>
-        </div>
-      </div>
-
       <div class="sidebar-section sidebar-section--tree">
         <FolderTree
           groups={data.navGroups}
@@ -96,6 +87,13 @@
       <button class="menu-btn" onclick={() => (sidebarOpen = true)} aria-label="Open sidebar">
         ☰
       </button>
+
+      <div class="sort-bar">
+        <span class="sort-bar__label">Sort</span>
+        <a class="sort-btn" class:sort-btn--active={data.sort === 'date'} href="?sort=date">Date</a>
+        <a class="sort-btn" class:sort-btn--active={data.sort === 'alpha'} href="?sort=alpha">A–Z</a>
+        <a class="sort-btn" class:sort-btn--active={data.sort === 'time'} href="?sort=time">Time</a>
+      </div>
 
       {#if tagFilter && tagFilterName}
         <div class="tag-chip">
@@ -165,10 +163,20 @@
     color: rgba(0, 0, 0, 0.35);
     margin-bottom: 4px;
   }
-  .sort-control {
+  .sort-bar {
     display: flex;
+    align-items: center;
     gap: 4px;
-    flex-wrap: wrap;
+    margin-bottom: 20px;
+  }
+  .sort-bar__label {
+    font-family: Lexend, sans-serif;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    color: rgba(0, 0, 0, 0.35);
+    margin-right: 4px;
   }
   .sort-btn {
     font-family: Lexend, sans-serif;
