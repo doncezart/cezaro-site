@@ -20,7 +20,6 @@ export const load: PageServerLoad = async () => {
 	const categories = await db
 		.select({
 			id: category.id,
-			slug: category.slug,
 			parentId: category.parentId,
 			position: category.position,
 		})
@@ -32,6 +31,7 @@ export const load: PageServerLoad = async () => {
 			categoryId: categoryTranslation.categoryId,
 			lang: categoryTranslation.lang,
 			name: categoryTranslation.name,
+			slug: categoryTranslation.slug,
 		})
 		.from(categoryTranslation);
 
@@ -46,11 +46,13 @@ export const load: PageServerLoad = async () => {
 
 	const noteCountMap = Object.fromEntries(noteCounts.map((r) => [r.categoryId, r.count]));
 
-	// Build rich category list
-	const catMap = Object.fromEntries(categories.map((c) => [c.id, { ...c, names: {} as Record<string, string> }]));
+	type TranslationMap = Record<string, { name: string; slug: string }>;
+	const catMap = Object.fromEntries(
+		categories.map((c) => [c.id, { ...c, translations: {} as TranslationMap }])
+	);
 	for (const t of translations) {
 		if (catMap[t.categoryId]) {
-			(catMap[t.categoryId].names as Record<string, string>)[t.lang] = t.name;
+			catMap[t.categoryId].translations[t.lang] = { name: t.name, slug: t.slug };
 		}
 	}
 
@@ -66,30 +68,38 @@ export const load: PageServerLoad = async () => {
 export const actions: Actions = {
 	create: async ({ request }) => {
 		const data = await request.formData();
-		const slug = String(data.get('slug') ?? '').trim();
 		const parentId = data.get('parentId') ? Number(data.get('parentId')) : null;
 		const position = Number(data.get('position') ?? 0);
-
-		if (!slug) return fail(400, { error: 'Slug is required' });
 
 		const languages = await db
 			.select({ code: siteLanguage.code })
 			.from(siteLanguage)
 			.where(eq(siteLanguage.enabled, true));
 
-		const [existing] = await db.select({ id: category.id }).from(category).where(eq(category.slug, slug));
-		if (existing) return fail(409, { error: 'Slug already in use' });
+		// Build name/slug per language; validate slug uniqueness
+		const nameValues: Array<{ lang: string; name: string; slug: string; categoryId: number }> = [];
+		for (const l of languages) {
+			const name = String(data.get(`name_${l.code}`) ?? '').trim() || 'Untitled';
+			const slug = String(data.get(`slug_${l.code}`) ?? '').trim() || slugify(name);
+			if (!slug) return fail(400, { error: `Slug required for ${l.code}` });
+			const [conflict] = await db
+				.select({ id: categoryTranslation.id })
+				.from(categoryTranslation)
+				.where(and(eq(categoryTranslation.lang, l.code), eq(categoryTranslation.slug, slug)));
+			if (conflict) return fail(409, { error: `Slug "${slug}" already in use for ${l.code.toUpperCase()}` });
+			nameValues.push({ lang: l.code, name, slug, categoryId: 0 });
+		}
+
+		if (nameValues.length === 0) return fail(400, { error: 'At least one language required' });
 
 		const [newCat] = await db
 			.insert(category)
-			.values({ slug, parentId, position })
+			.values({ parentId, position })
 			.returning({ id: category.id });
 
-		const nameValues = languages.map((l) => {
-			const name = String(data.get(`name_${l.code}`) ?? '').trim() || slug;
-			return { categoryId: newCat.id, lang: l.code, name };
-		});
-		await db.insert(categoryTranslation).values(nameValues);
+		await db.insert(categoryTranslation).values(
+			nameValues.map((v) => ({ ...v, categoryId: newCat.id }))
+		);
 
 		return { success: true };
 	},
@@ -97,13 +107,10 @@ export const actions: Actions = {
 	update: async ({ request }) => {
 		const data = await request.formData();
 		const id = Number(data.get('id'));
-		const slug = String(data.get('slug') ?? '').trim();
 		const parentId = data.get('parentId') ? Number(data.get('parentId')) : null;
 		const position = Number(data.get('position') ?? 0);
 
-		if (!id || !slug) return fail(400, { error: 'id and slug required' });
-
-		// Guard: a category cannot be its own parent or create a cycle (basic check)
+		if (!id) return fail(400, { error: 'id required' });
 		if (parentId === id) return fail(400, { error: 'A category cannot be its own parent' });
 
 		const languages = await db
@@ -111,19 +118,39 @@ export const actions: Actions = {
 			.from(siteLanguage)
 			.where(eq(siteLanguage.enabled, true));
 
-		await db.update(category).set({ slug, parentId, position }).where(eq(category.id, id));
+		await db.update(category).set({ parentId, position }).where(eq(category.id, id));
 
 		for (const l of languages) {
-			const name = String(data.get(`name_${l.code}`) ?? '').trim() || slug;
+			const name = String(data.get(`name_${l.code}`) ?? '').trim() || 'Untitled';
+			const slug = String(data.get(`slug_${l.code}`) ?? '').trim() || slugify(name);
+
 			const [existing] = await db
 				.select({ id: categoryTranslation.id })
 				.from(categoryTranslation)
 				.where(and(eq(categoryTranslation.categoryId, id), eq(categoryTranslation.lang, l.code)));
 
 			if (existing) {
-				await db.update(categoryTranslation).set({ name }).where(eq(categoryTranslation.id, existing.id));
+				// Check slug uniqueness (exclude self)
+				const [conflict] = await db
+					.select({ id: categoryTranslation.id })
+					.from(categoryTranslation)
+					.where(
+						and(
+							eq(categoryTranslation.lang, l.code),
+							eq(categoryTranslation.slug, slug),
+							// exclude current row
+							sql`${categoryTranslation.id} <> ${existing.id}`,
+						)
+					);
+				if (conflict) return fail(409, { error: `Slug "${slug}" already in use for ${l.code.toUpperCase()}` });
+				await db.update(categoryTranslation).set({ name, slug }).where(eq(categoryTranslation.id, existing.id));
 			} else {
-				await db.insert(categoryTranslation).values({ categoryId: id, lang: l.code, name });
+				const [conflict] = await db
+					.select({ id: categoryTranslation.id })
+					.from(categoryTranslation)
+					.where(and(eq(categoryTranslation.lang, l.code), eq(categoryTranslation.slug, slug)));
+				if (conflict) return fail(409, { error: `Slug "${slug}" already in use for ${l.code.toUpperCase()}` });
+				await db.insert(categoryTranslation).values({ categoryId: id, lang: l.code, name, slug });
 			}
 		}
 

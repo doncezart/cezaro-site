@@ -64,7 +64,6 @@ export const noteTranslation = pgTable(
 
 export const category = pgTable('category', {
 	id: serial('id').primaryKey(),
-	slug: text('slug').notNull().unique(),
 	parentId: integer('parent_id').references((): AnyPgColumn => category.id),
 	position: integer('position').notNull().default(0)
 });
@@ -75,9 +74,13 @@ export const categoryTranslation = pgTable(
 		id: serial('id').primaryKey(),
 		categoryId: integer('category_id').notNull().references(() => category.id, { onDelete: 'cascade' }),
 		lang: text('lang').notNull().references(() => siteLanguage.code),
-		name: text('name').notNull()
+		name: text('name').notNull(),
+		slug: text('slug').notNull(),
 	},
-	(t) => [uniqueIndex('category_translation_category_id_lang_idx').on(t.categoryId, t.lang)]
+	(t) => [
+		uniqueIndex('category_translation_category_id_lang_idx').on(t.categoryId, t.lang),
+		uniqueIndex('category_translation_lang_slug_idx').on(t.lang, t.slug),
+	]
 );
 
 // ── Tags ──────────────────────────────────────────────────────────────────────

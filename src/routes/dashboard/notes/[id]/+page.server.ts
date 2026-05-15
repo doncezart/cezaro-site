@@ -51,7 +51,6 @@ export const load: PageServerLoad = async ({ params }) => {
   const assignedCategories = await db
     .select({
       catId: category.id,
-      catSlug: category.slug,
       position: noteCategory.position,
     })
     .from(noteCategory)
@@ -61,7 +60,7 @@ export const load: PageServerLoad = async ({ params }) => {
   const allCategories = await db
     .select({
       id: category.id,
-      slug: category.slug,
+      slug: categoryTranslation.slug,
       parentId: category.parentId,
       name: categoryTranslation.name,
     })
@@ -100,14 +99,13 @@ export const load: PageServerLoad = async ({ params }) => {
     languages,
     assignedCategories: assignedCategories.map((c) => ({
       id: c.catId,
-      slug: c.catSlug,
       position: c.position,
     })),
     allCategories: allCategories.map((c) => ({
       id: c.id,
-      slug: c.slug,
+      slug: c.slug ?? '',
       parentId: c.parentId ?? null,
-      name: c.name ?? c.slug,
+      name: c.name ?? '',
     })),
     assignedTagIds,
     allTags: allTags.map((t) => ({ id: t.id, slug: t.slug, name: t.name ?? t.slug })),

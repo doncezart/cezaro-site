@@ -49,7 +49,7 @@ export const load: PageServerLoad = async ({ params, locals }) => {
 	const categoryRows = await db
 		.select({
 			catId: category.id,
-			catSlug: category.slug,
+			catSlug: categoryTranslation.slug,
 			catName: categoryTranslation.name,
 			catParentId: category.parentId,
 			position: noteCategory.position,
@@ -142,8 +142,8 @@ export const load: PageServerLoad = async ({ params, locals }) => {
 		translation: { ...translation, html, toc },
 		categories: categoryRows.map((c) => ({
 			id: c.catId,
-			slug: c.catSlug,
-			name: c.catName ?? c.catSlug,
+			slug: c.catSlug ?? '',
+			name: c.catName ?? c.catSlug ?? '',
 			parentId: c.catParentId ?? null,
 			position: c.position,
 		})),

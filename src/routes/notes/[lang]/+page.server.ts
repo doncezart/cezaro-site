@@ -58,7 +58,7 @@ export const load: PageServerLoad = async ({ params, url }) => {
 		.select({
 			noteId: noteCategory.noteId,
 			catId: category.id,
-			catSlug: category.slug,
+			catSlug: categoryTranslation.slug,
 			catParentId: category.parentId,
 			catName: categoryTranslation.name,
 		})
@@ -87,7 +87,7 @@ export const load: PageServerLoad = async ({ params, url }) => {
 			? await db
 					.select({
 						id: category.id,
-						slug: category.slug,
+						slug: categoryTranslation.slug,
 						name: categoryTranslation.name,
 					})
 					.from(category)
@@ -110,8 +110,8 @@ export const load: PageServerLoad = async ({ params, url }) => {
 				c.noteId,
 				{
 					id: c.catId,
-					slug: c.catSlug,
-					name: c.catName ?? c.catSlug,
+					slug: c.catSlug ?? '',
+					name: c.catName ?? c.catSlug ?? '',
 					parentId: c.catParentId ?? null,
 					parentSlug: parent?.slug ?? null,
 					parentName: parent?.name ?? null,
