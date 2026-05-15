@@ -37,7 +37,7 @@
     { id: 'home',      href: '/',           icon: '',                    label: 'Home'      },
     { id: 'music',     href: '/music',      icon: '/icons/music.svg',   label: 'Music'     },
     { id: 'tools',     href: '/tools',      icon: '/icons/tools.svg',   label: 'Tools'     },
-    { id: 'dashboard', href: '/dashboard',  icon: '/icons/profile.svg', label: 'Dashboard', authOnly: true },
+
   ];
 
   function isActive(href: string): boolean {
@@ -50,10 +50,12 @@
 </script>
 
 <nav class="taskbar glass" class:on-page={onPage} aria-label="App dock">
-  <!-- Left: owner name -->
+  <!-- Left: owner name (hidden dashboard link) -->
   <div class="side left" aria-hidden="true">
-    <span>Ținiu</span>
-    <span>Cezar Gabriel</span>
+    <a href="/dashboard" class="name-link" tabindex="-1">
+      <span>Ținiu</span>
+      <span>Cezar Gabriel</span>
+    </a>
   </div>
 
   <!-- Center: app icons -->
@@ -145,6 +147,14 @@
   /* When an app page is open, text goes dark to read against white bg */
   .on-page .side span {
     color: rgba(0, 0, 0, 0.82);
+  }
+
+  .name-link {
+    display: contents;
+    text-decoration: none;
+    color: inherit;
+    pointer-events: auto;
+    cursor: default;
   }
 
   .right {
