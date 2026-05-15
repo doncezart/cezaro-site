@@ -17,6 +17,10 @@
     { href: '/dashboard/desktop', label: 'Desktop',  icon: '/icons/home.svg'                },
   ];
 
+  const settingsItems = [
+    { href: '/dashboard/settings/languages', label: 'Languages', icon: '/icons/settings.svg' }
+  ];
+
   function isActive(item: { href: string; exact?: boolean }): boolean {
     if (item.exact) return page.url.pathname === item.href;
     return page.url.pathname.startsWith(item.href);
@@ -44,6 +48,25 @@
       </li>
     {/each}
   </ul>
+
+  <div class="settings-section">
+    <span class="settings-label">Settings</span>
+    <ul class="nav-list" role="list">
+      {#each settingsItems as item}
+        <li>
+          <a
+            href={item.href}
+            class="nav-item"
+            class:active={isActive(item)}
+            onclick={onclose}
+          >
+            <img src={item.icon} alt="" class="nav-icon" width="18" height="18" aria-hidden="true" />
+            <span>{item.label}</span>
+          </a>
+        </li>
+      {/each}
+    </ul>
+  </div>
 
   <div class="bottom">
     <form method="POST" action="/login?/logout">
@@ -147,5 +170,22 @@
 
   .logout-btn:hover {
     background: rgba(204, 34, 0, 0.06);
+  }
+
+  .settings-section {
+    margin-top: auto;
+    padding: 8px 0 0;
+    border-top: 1px solid rgba(0, 0, 0, 0.08);
+  }
+
+  .settings-label {
+    display: block;
+    padding: 8px 16px 4px;
+    font-family: 'Lexend', sans-serif;
+    font-size: 10px;
+    font-weight: 500;
+    color: rgba(0, 0, 0, 0.35);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
   }
 </style>
