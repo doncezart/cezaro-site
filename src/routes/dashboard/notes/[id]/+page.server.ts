@@ -120,6 +120,7 @@ export const actions: Actions = {
     const data = await request.formData();
     const lang = String(data.get('lang') ?? '');
     const title = String(data.get('title') ?? 'Untitled Note');
+    const clientSlug = data.get('slug') ? String(data.get('slug')) : null;
     const content = String(data.get('content') ?? '');
     const description = data.get('description') ? String(data.get('description')) : null;
     const highlighted = data.get('highlighted') === 'true';
@@ -138,17 +139,26 @@ export const actions: Actions = {
       .where(and(eq(noteTranslation.noteId, noteId), eq(noteTranslation.lang, lang)));
 
     if (existing) {
+      // Only apply client slug if it differs from current and is not in conflict
+      let slugToSave = existing.slug;
+      if (clientSlug && clientSlug !== existing.slug) {
+        const [conflict] = await db
+          .select({ id: noteTranslation.id })
+          .from(noteTranslation)
+          .where(and(eq(noteTranslation.slug, clientSlug), ne(noteTranslation.noteId, noteId)));
+        if (!conflict) slugToSave = clientSlug;
+      }
+
       await db
         .update(noteTranslation)
-        .set({ title, content, description, readingTimeMinutes, updatedAt: new Date() })
+        .set({ title, slug: slugToSave, content, description, readingTimeMinutes, updatedAt: new Date() })
         .where(eq(noteTranslation.id, existing.id));
 
       await db.update(note).set({ highlighted, updatedAt: new Date() }).where(eq(note.id, noteId));
 
-      return { note_id: noteId, translation_id: existing.id, slug: existing.slug };
+      return { note_id: noteId, translation_id: existing.id, slug: slugToSave };
     } else {
-      const slug =
-        title && title !== 'Untitled Note' ? slugify(title) : generateUntitledSlug();
+      const slug = clientSlug || (title && title !== 'Untitled Note' ? slugify(title) : generateUntitledSlug());
 
       const [newTranslation] = await db
         .insert(noteTranslation)
@@ -173,6 +183,54 @@ export const actions: Actions = {
 
     if (conflict) return fail(409, { error: 'Slug already in use' });
     return { available: true };
+  },
+
+  updateCategories: async ({ params, request }) => {
+    const noteId = Number(params.id);
+    const data = await request.formData();
+    const categoryIds = data.getAll('categoryIds').map(Number).filter((n) => !isNaN(n) && n > 0);
+
+    await db.delete(noteCategory).where(eq(noteCategory.noteId, noteId));
+    if (categoryIds.length > 0) {
+      await db.insert(noteCategory).values(
+        categoryIds.map((id, pos) => ({ noteId, categoryId: id, position: pos })),
+      );
+    }
+    return { success: true };
+  },
+
+  updateTags: async ({ params, request }) => {
+    const noteId = Number(params.id);
+    const data = await request.formData();
+    const tagIds = data.getAll('tagIds').map(Number).filter((n) => !isNaN(n) && n > 0);
+    const newTagNames = data.getAll('newTags').map(String).filter((s) => s.trim().length > 0);
+
+    const createdTagIds: number[] = [];
+    const languages = await db
+      .select({ code: siteLanguage.code })
+      .from(siteLanguage)
+      .where(eq(siteLanguage.enabled, true));
+
+    for (const name of newTagNames) {
+      const tagSlug = slugify(name);
+      const [existing] = await db.select({ id: tag.id }).from(tag).where(eq(tag.slug, tagSlug));
+      if (existing) {
+        createdTagIds.push(existing.id);
+      } else {
+        const [newTag] = await db.insert(tag).values({ slug: tagSlug }).returning({ id: tag.id });
+        await db
+          .insert(tagTranslation)
+          .values(languages.map((l) => ({ tagId: newTag.id, lang: l.code, name })));
+        createdTagIds.push(newTag.id);
+      }
+    }
+
+    const allTagIds = [...new Set([...tagIds, ...createdTagIds])];
+    await db.delete(noteTag).where(eq(noteTag.noteId, noteId));
+    if (allTagIds.length > 0) {
+      await db.insert(noteTag).values(allTagIds.map((id) => ({ noteId, tagId: id })));
+    }
+    return { success: true, allTagIds };
   },
 
   updateStatus: async ({ params, request }) => {

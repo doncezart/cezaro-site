@@ -1,6 +1,5 @@
 <script lang="ts">
   import { onMount, onDestroy } from 'svelte';
-  import type { Editor } from '@tiptap/core';
 
   let {
     initialContent = '',
@@ -11,7 +10,39 @@
   } = $props();
 
   let editorEl: HTMLDivElement;
-  let editor: Editor | null = null;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  let editor: any = $state(null);
+
+  // Toolbar active states — updated on every transaction
+  let isBold        = $state(false);
+  let isItalic      = $state(false);
+  let isStrike      = $state(false);
+  let isCode        = $state(false);
+  let isH1          = $state(false);
+  let isH2          = $state(false);
+  let isH3          = $state(false);
+  let isBlockquote  = $state(false);
+  let isBullet      = $state(false);
+  let isOrdered     = $state(false);
+  let isTask        = $state(false);
+  let wordCount     = $state(0);
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  function syncToolbar(e: any) {
+    isBold       = e.isActive('bold');
+    isItalic     = e.isActive('italic');
+    isStrike     = e.isActive('strike');
+    isCode       = e.isActive('code');
+    isH1         = e.isActive('heading', { level: 1 });
+    isH2         = e.isActive('heading', { level: 2 });
+    isH3         = e.isActive('heading', { level: 3 });
+    isBlockquote = e.isActive('blockquote');
+    isBullet     = e.isActive('bulletList');
+    isOrdered    = e.isActive('orderedList');
+    isTask       = e.isActive('taskList');
+    // @ts-expect-error tiptap-markdown adds storage.markdown
+    wordCount    = e.storage.characterCount?.words() ?? 0;
+  }
 
   export function getMarkdown(): string {
     if (!editor) return '';
@@ -21,7 +52,6 @@
 
   export function setMarkdown(md: string): void {
     if (!editor) return;
-    // @ts-expect-error tiptap-markdown adds .commands.setContent
     editor.commands.setContent(md);
   }
 
@@ -68,11 +98,15 @@
           spellcheck: 'true',
         },
       },
-      onUpdate: ({ editor: e }) => {
+      onUpdate: ({ editor: e }: { editor: typeof editor }) => {
+        syncToolbar(e);
         if (onUpdate) {
           // @ts-expect-error tiptap-markdown adds storage.markdown
           onUpdate(e.storage.markdown.getMarkdown());
         }
+      },
+      onSelectionUpdate: ({ editor: e }: { editor: typeof editor }) => {
+        syncToolbar(e);
       },
     });
   });
@@ -80,18 +114,220 @@
   onDestroy(() => {
     editor?.destroy();
   });
+
+  function cmd(fn: () => void) {
+    fn();
+  }
+
+  function promptLink() {
+    if (!editor) return;
+    if (editor.isActive('link')) {
+      editor.chain().focus().unsetLink().run();
+    } else {
+      const url = window.prompt('URL:');
+      if (url) editor.chain().focus().setLink({ href: url }).run();
+    }
+  }
 </script>
 
 <div class="tiptap-wrap">
+  {#if editor}
+    <div class="tiptap-toolbar" role="toolbar" aria-label="Formatting">
+      <button
+        class="tb-btn" class:tb-btn--active={isBold}
+        onclick={() => cmd(() => editor.chain().focus().toggleBold().run())}
+        title="Bold (Ctrl+B)"
+        aria-pressed={isBold}
+      ><strong>B</strong></button>
+
+      <button
+        class="tb-btn tb-btn--italic" class:tb-btn--active={isItalic}
+        onclick={() => cmd(() => editor.chain().focus().toggleItalic().run())}
+        title="Italic (Ctrl+I)"
+        aria-pressed={isItalic}
+      ><em>I</em></button>
+
+      <button
+        class="tb-btn tb-btn--strike" class:tb-btn--active={isStrike}
+        onclick={() => cmd(() => editor.chain().focus().toggleStrike().run())}
+        title="Strikethrough"
+        aria-pressed={isStrike}
+      ><s>S</s></button>
+
+      <span class="tb-sep"></span>
+
+      <button
+        class="tb-btn" class:tb-btn--active={isH1}
+        onclick={() => cmd(() => editor.chain().focus().toggleHeading({ level: 1 }).run())}
+        title="Heading 1"
+        aria-pressed={isH1}
+      >H1</button>
+
+      <button
+        class="tb-btn" class:tb-btn--active={isH2}
+        onclick={() => cmd(() => editor.chain().focus().toggleHeading({ level: 2 }).run())}
+        title="Heading 2"
+        aria-pressed={isH2}
+      >H2</button>
+
+      <button
+        class="tb-btn" class:tb-btn--active={isH3}
+        onclick={() => cmd(() => editor.chain().focus().toggleHeading({ level: 3 }).run())}
+        title="Heading 3"
+        aria-pressed={isH3}
+      >H3</button>
+
+      <span class="tb-sep"></span>
+
+      <button
+        class="tb-btn" class:tb-btn--active={isBlockquote}
+        onclick={() => cmd(() => editor.chain().focus().toggleBlockquote().run())}
+        title="Blockquote"
+        aria-pressed={isBlockquote}
+      >"</button>
+
+      <button
+        class="tb-btn tb-btn--mono" class:tb-btn--active={isCode}
+        onclick={() => cmd(() => editor.chain().focus().toggleCode().run())}
+        title="Inline code"
+        aria-pressed={isCode}
+      >`</button>
+
+      <button
+        class="tb-btn tb-btn--mono"
+        onclick={() => cmd(() => editor.chain().focus().toggleCodeBlock().run())}
+        title="Code block"
+      >```</button>
+
+      <span class="tb-sep"></span>
+
+      <button
+        class="tb-btn" class:tb-btn--active={isBullet}
+        onclick={() => cmd(() => editor.chain().focus().toggleBulletList().run())}
+        title="Bullet list"
+        aria-pressed={isBullet}
+      >•—</button>
+
+      <button
+        class="tb-btn" class:tb-btn--active={isOrdered}
+        onclick={() => cmd(() => editor.chain().focus().toggleOrderedList().run())}
+        title="Numbered list"
+        aria-pressed={isOrdered}
+      >1.</button>
+
+      <button
+        class="tb-btn" class:tb-btn--active={isTask}
+        onclick={() => cmd(() => editor.chain().focus().toggleTaskList().run())}
+        title="Task list"
+        aria-pressed={isTask}
+      >☐</button>
+
+      <span class="tb-sep"></span>
+
+      <button
+        class="tb-btn"
+        onclick={promptLink}
+        title="Link"
+      >🔗</button>
+
+      <button
+        class="tb-btn"
+        onclick={() => cmd(() => editor.chain().focus().setHorizontalRule().run())}
+        title="Horizontal rule"
+      >—</button>
+
+      <span class="tb-sep"></span>
+
+      <button
+        class="tb-btn"
+        onclick={() => cmd(() => editor.chain().focus().undo().run())}
+        title="Undo (Ctrl+Z)"
+        disabled={!editor.can().undo()}
+      >↶</button>
+
+      <button
+        class="tb-btn"
+        onclick={() => cmd(() => editor.chain().focus().redo().run())}
+        title="Redo (Ctrl+Shift+Z)"
+        disabled={!editor.can().redo()}
+      >↷</button>
+
+      <span class="tb-spacer"></span>
+
+      {#if wordCount > 0}
+        <span class="tb-words">{wordCount} words</span>
+      {/if}
+    </div>
+  {:else}
+    <div class="tiptap-loading">Loading editor…</div>
+  {/if}
+
   <div bind:this={editorEl} class="tiptap-editor"></div>
 </div>
 
 <style>
   .tiptap-wrap {
     flex: 1;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    background: rgba(255, 255, 255, 0.6);
+  }
+  /* Toolbar */
+  .tiptap-toolbar {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 2px;
+    padding: 6px 10px;
+    border-bottom: 1px solid rgba(0,0,0,0.09);
+    background: rgba(255,255,255,0.85);
+    flex-shrink: 0;
+  }
+  .tb-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 28px;
+    height: 28px;
+    padding: 0 6px;
+    border: none;
+    border-radius: 4px;
+    background: none;
+    cursor: pointer;
+    font-family: Lexend, sans-serif;
+    font-size: 13px;
+    color: rgba(0,0,0,0.6);
+    transition: background 0.1s, color 0.1s;
+    white-space: nowrap;
+  }
+  .tb-btn:hover:not(:disabled) { background: rgba(0,0,0,0.07); color: #111; }
+  .tb-btn--active { background: rgba(0,0,0,0.1); color: #111; }
+  .tb-btn--italic { font-style: italic; }
+  .tb-btn--strike { text-decoration: line-through; }
+  .tb-btn--mono { font-family: monospace; }
+  .tb-btn:disabled { opacity: 0.3; cursor: default; }
+  .tb-sep {
+    display: inline-block;
+    width: 1px;
+    height: 18px;
+    background: rgba(0,0,0,0.12);
+    margin: 0 4px;
+  }
+  .tb-spacer { flex: 1; }
+  .tb-words { font-size: 11px; color: rgba(0,0,0,0.35); white-space: nowrap; }
+  /* Loading state */
+  .tiptap-loading {
+    padding: 40px;
+    font-size: 13px;
+    color: rgba(0,0,0,0.4);
+    font-family: Lexend, sans-serif;
+  }
+  /* Scrollable content area */
+  .tiptap-editor {
+    flex: 1;
     overflow-y: auto;
     padding: 32px 40px;
-    background: rgba(255, 255, 255, 0.6);
   }
   :global(.tiptap-content) {
     font-family: Lexend, sans-serif;
