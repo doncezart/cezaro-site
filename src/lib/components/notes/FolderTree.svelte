@@ -5,40 +5,77 @@
     groups,
     lang,
     currentSlug = undefined,
-  }: { groups: CategoryGroup[]; lang: string; currentSlug?: string } = $props();
+    activeCategorySlug = undefined,
+  }: {
+    groups: CategoryGroup[];
+    lang: string;
+    currentSlug?: string;
+    activeCategorySlug?: string | null;
+  } = $props();
 
-  let currentGroupId = $derived(
-    groups.find((g) => g.notes.some((n) => n.slug === currentSlug))?.categoryId ?? null,
-  );
-
-  let collapsed = $state<Record<string, boolean>>({});
+  // manualExpanded: true = forced expanded, false = forced collapsed, undefined = auto
+  let manualExpanded = $state<Record<string, boolean>>({});
 
   function key(g: CategoryGroup): string {
     return g.categoryId != null ? String(g.categoryId) : '__uncategorized__';
   }
 
   function isExpanded(g: CategoryGroup): boolean {
-    return collapsed[key(g)] !== true;
+    const k = key(g);
+    if (k in manualExpanded) return manualExpanded[k];
+    // Auto-expand: contains current note, or matches the active category filter
+    return (
+      (!!currentSlug && g.notes.some((n) => n.slug === currentSlug)) ||
+      (!!activeCategorySlug && g.categorySlug === activeCategorySlug)
+    );
   }
 
   function toggle(g: CategoryGroup): void {
-    collapsed[key(g)] = isExpanded(g);
+    manualExpanded = { ...manualExpanded, [key(g)]: !isExpanded(g) };
   }
+
+  function expandCategory(g: CategoryGroup): void {
+    manualExpanded = { ...manualExpanded, [key(g)]: true };
+  }
+
+  let currentGroupId = $derived(
+    groups.find((g) => g.notes.some((n) => n.slug === currentSlug))?.categoryId ?? null,
+  );
 </script>
 
 <nav class="folder-tree" aria-label="Notes navigation">
   {#each groups as group (group.categoryId)}
     <div class="folder">
-      <button
-        class="folder__header"
-        class:folder__header--active={group.categoryId === currentGroupId}
-        onclick={() => toggle(group)}
-        aria-expanded={isExpanded(group)}
+      <div
+        class="folder__header-row"
+        class:folder__header-row--active={group.categoryId === currentGroupId}
       >
-        <span class="chevron">{isExpanded(group) ? '▾' : '▸'}</span>
-        <span class="folder__name">{group.categoryName}</span>
-        <span class="folder__count">{group.notes.length}</span>
-      </button>
+        {#if group.categorySlug}
+          <a
+            class="folder__name-btn"
+            href="/notes/{lang}?category={group.categorySlug}"
+            onclick={() => expandCategory(group)}
+          >
+            <span class="folder__name">{group.categoryName}</span>
+            <span class="folder__count">{group.notes.length}</span>
+          </a>
+        {:else}
+          <span class="folder__name-btn folder__name-btn--plain">
+            <span class="folder__name">{group.categoryName}</span>
+            <span class="folder__count">{group.notes.length}</span>
+          </span>
+        {/if}
+
+        <button
+          class="folder__arrow"
+          onclick={() => toggle(group)}
+          aria-expanded={isExpanded(group)}
+          aria-label="Toggle {group.categoryName}"
+          title={isExpanded(group) ? 'Collapse' : 'Expand'}
+        >
+          {isExpanded(group) ? '▾' : '▸'}
+        </button>
+      </div>
 
       {#if isExpanded(group)}
         <ul class="folder__notes">
@@ -75,33 +112,65 @@
   .folder {
     margin-bottom: 2px;
   }
-  .folder__header {
-    width: 100%;
+
+  /* Header row: [name link | arrow button] */
+  .folder__header-row {
     display: flex;
     align-items: center;
-    gap: 6px;
-    background: none;
-    border: none;
-    cursor: pointer;
-    padding: 5px 10px;
+    gap: 2px;
     border-radius: 6px;
-    text-align: left;
-    color: rgba(0, 0, 0, 0.7);
-    transition: background 0.1s;
   }
-  .folder__header:hover {
-    background: rgba(0, 0, 0, 0.05);
-  }
-  .folder__header--active {
+  .folder__header-row--active .folder__name-btn {
     color: #000;
     font-weight: 600;
   }
-  .chevron {
-    font-size: 10px;
-    color: rgba(0, 0, 0, 0.35);
-    flex-shrink: 0;
-    width: 10px;
+
+  /* Clickable name area */
+  .folder__name-btn {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 4px 5px 10px;
+    border-radius: 6px;
+    text-decoration: none;
+    color: rgba(0, 0, 0, 0.7);
+    transition: background 0.1s, color 0.1s;
+    min-width: 0;
+    cursor: pointer;
   }
+  .folder__name-btn:hover {
+    background: rgba(0, 0, 0, 0.06);
+    color: #000;
+  }
+  .folder__name-btn--plain {
+    cursor: default;
+  }
+  .folder__name-btn--plain:hover {
+    background: none;
+  }
+
+  /* Separate arrow toggle button on the right */
+  .folder__arrow {
+    flex-shrink: 0;
+    width: 28px;
+    height: 28px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: none;
+    background: none;
+    cursor: pointer;
+    border-radius: 5px;
+    color: rgba(0, 0, 0, 0.35);
+    font-size: 10px;
+    transition: background 0.1s, color 0.1s;
+  }
+  .folder__arrow:hover {
+    background: rgba(0, 0, 0, 0.07);
+    color: rgba(0, 0, 0, 0.65);
+  }
+
   .folder__name {
     flex: 1;
     overflow: hidden;
@@ -116,6 +185,8 @@
     color: rgba(0, 0, 0, 0.45);
     flex-shrink: 0;
   }
+
+  /* Notes list */
   .folder__notes {
     list-style: none;
     margin: 0;
@@ -125,7 +196,7 @@
     display: flex;
     justify-content: space-between;
     align-items: baseline;
-    padding: 3px 10px 3px 26px;
+    padding: 3px 10px 3px 22px;
     text-decoration: none;
     border-radius: 4px;
     color: rgba(0, 0, 0, 0.6);
@@ -139,6 +210,7 @@
   .folder__note--current {
     font-weight: 600;
     color: #000;
+    background: rgba(0, 0, 0, 0.04);
   }
   .note-title {
     flex: 1;

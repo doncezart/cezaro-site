@@ -73,7 +73,11 @@
       </div>
 
       <div class="sidebar-section sidebar-section--tree">
-        <FolderTree groups={data.groups} lang={data.lang} />
+        <FolderTree
+          groups={data.navGroups}
+          lang={data.lang}
+          activeCategorySlug={page.url.searchParams.get('category') ?? undefined}
+        />
       </div>
     </aside>
 
@@ -132,7 +136,7 @@
 <style>
   .notes-layout {
     display: grid;
-    grid-template-columns: 220px 1fr;
+    grid-template-columns: 280px 1fr;
     grid-template-areas: 'sidebar main';
     height: 100%;
     overflow: hidden;
@@ -147,6 +151,7 @@
     display: flex;
     flex-direction: column;
     gap: 4px;
+    min-width: 280px;
   }
   .sidebar-close { display: none; }
   .sidebar-section { padding: 0 4px; }

@@ -110,8 +110,13 @@
         />
       </div>
 
-      <div class="sidebar-section">
-        <a class="back-link" href="/notes/{data.lang}">← Back to Notes</a>
+      <div class="sidebar-section sidebar-section--tree">
+        <FolderTree
+          groups={data.navGroups}
+          lang={data.lang}
+          currentSlug={t.slug}
+          activeCategorySlug={primaryCat?.slug ?? undefined}
+        />
       </div>
     </aside>
 
@@ -201,7 +206,7 @@
 <style>
   .note-layout {
     display: grid;
-    grid-template-columns: 220px 1fr 220px;
+    grid-template-columns: 280px 1fr 260px;
     grid-template-areas: 'sidebar content toc';
     height: 100%;
     overflow: hidden;
@@ -216,19 +221,11 @@
     display: flex;
     flex-direction: column;
     gap: 12px;
+    min-width: 280px;
   }
   .sidebar-close { display: none; }
-  .back-link {
-    font-family: Lexend, sans-serif;
-    font-size: 13px;
-    color: rgba(0, 0, 0, 0.5);
-    text-decoration: none;
-    display: block;
-    padding: 4px 6px;
-    border-radius: 4px;
-    transition: color 0.1s, background 0.1s;
-  }
-  .back-link:hover { color: #000; background: rgba(0, 0, 0, 0.04); }
+  .sidebar-section { padding: 0 4px; }
+  .sidebar-section--tree { flex: 1; overflow-y: auto; }
   .content-panel {
     grid-area: content;
     overflow-y: auto;
