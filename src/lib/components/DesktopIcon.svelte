@@ -4,6 +4,7 @@
   import type { DesktopIcon } from '$lib/types/desktop';
   import GridFolderOverlay from './GridFolderOverlay.svelte';
   import ListFolderOverlay from './ListFolderOverlay.svelte';
+  import IcoImg from './IcoImg.svelte';
 
   let { icon }: { icon: DesktopIcon } = $props();
 
@@ -46,7 +47,7 @@
 {#if icon.type === 'simple' && !icon.external}
   <a href={icon.target} class="cell" aria-label={icon.label}>
     <div class="icon-wrap">
-      <img src={icon.icon} alt="" class="icon-img" />
+      <IcoImg src={icon.icon} cls="icon-img" />
     </div>
     <span class="label">{splitLabel(icon.label)}</span>
   </a>
@@ -55,7 +56,7 @@
 {:else if icon.type === 'simple' && icon.external}
   <a href={icon.target} class="cell" target="_blank" rel="noopener noreferrer" aria-label={icon.label}>
     <div class="icon-wrap">
-      <img src={icon.icon} alt="" class="icon-img" />
+      <IcoImg src={icon.icon} cls="icon-img" />
       <svg class="ext-badge" viewBox="0 0 10 10" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
         <rect width="10" height="10" rx="2" fill="rgba(0,0,0,0.65)"/>
         <path d="M2.5 7.5 L7 3 M4.5 3 H7 V5.5" stroke="white" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
@@ -68,7 +69,7 @@
 {:else if icon.type === 'grid-folder'}
   <button class="cell" onclick={openFolder} aria-label="Open {icon.label}" aria-expanded={isOpen}>
     <div class="icon-wrap">
-      <img src={icon.icon} alt="" class="icon-img" />
+      <IcoImg src={icon.icon} cls="icon-img" />
     </div>
     <span class="label">{splitLabel(icon.label)}</span>
   </button>
@@ -80,7 +81,7 @@
 {:else if icon.type === 'list-folder'}
   <button class="cell" onclick={openFolder} aria-label="Open {icon.label}" aria-expanded={isOpen}>
     <div class="icon-wrap">
-      <img src={icon.icon} alt="" class="icon-img" />
+      <IcoImg src={icon.icon} cls="icon-img" />
       <span class="count-badge" aria-hidden="true">{childCount}</span>
     </div>
     <span class="label">{splitLabel(icon.label)}</span>
@@ -116,7 +117,7 @@
     flex-shrink: 0;
   }
 
-  .icon-img {
+  .icon-wrap :global(.icon-img) {
     width: 40px;
     height: 40px;
     display: block;

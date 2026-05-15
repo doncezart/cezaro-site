@@ -1,36 +1,42 @@
 <script lang="ts">
   import { onMount } from 'svelte';
-  import wallpapers from '$lib/data/wallpapers.json';
+  import wallpapersRaw from '$lib/data/wallpapers.json';
 
   type WallpaperEntry = {
     src: string;
     title: string;
     author: string;
     url?: string;
+    active?: boolean;
   };
+
+  // Only use wallpapers marked active (default true for legacy entries without the field)
+  const all = wallpapersRaw as WallpaperEntry[];
+  const pool = all.filter(w => w.active !== false).length > 0
+    ? all.filter(w => w.active !== false)
+    : all;
 
   const USED_KEY = 'wallpaper-used';
 
-  /** Non-repeating shuffle: picks a wallpaper not used recently.
-   *  When all are used, clears history and starts again. */
+  /** Non-repeating shuffle by src URL — picks a wallpaper not shown recently.
+   *  When all active ones are shown, resets history and starts again. */
   function pickWallpaper(): WallpaperEntry {
-    if (typeof localStorage === 'undefined') return wallpapers[0] as unknown as WallpaperEntry;
+    if (typeof localStorage === 'undefined') return pool[0];
 
-    const all = wallpapers.map((_, i) => i);
-    let used: number[] = [];
+    let used: string[] = [];
     try { used = JSON.parse(localStorage.getItem(USED_KEY) ?? '[]'); } catch { used = []; }
 
-    const remaining = all.filter(i => !used.includes(i));
-    const pool = remaining.length > 0 ? remaining : all;
+    const remaining = pool.filter(w => !used.includes(w.src));
+    const candidates = remaining.length > 0 ? remaining : pool;
 
-    const idx = pool[Math.floor(Math.random() * pool.length)];
-    const newUsed = remaining.length > 0 ? [...used, idx] : [idx];
+    const chosen = candidates[Math.floor(Math.random() * candidates.length)];
+    const newUsed = remaining.length > 0 ? [...used, chosen.src] : [chosen.src];
     localStorage.setItem(USED_KEY, JSON.stringify(newUsed));
 
-    return wallpapers[idx] as unknown as WallpaperEntry;
+    return chosen;
   }
 
-  let wp = $state<WallpaperEntry>(wallpapers[0] as unknown as WallpaperEntry);
+  let wp = $state<WallpaperEntry>(pool[0]);
   let loaded = $state(false);
 
   onMount(() => {

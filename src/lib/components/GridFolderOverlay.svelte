@@ -1,5 +1,6 @@
 <script lang="ts">
   import type { SimpleIcon } from '$lib/types/desktop';
+  import IcoImg from './IcoImg.svelte';
 
   let {
     id,
@@ -34,12 +35,12 @@
           rel="noopener noreferrer"
           aria-label={icon.label}
         >
-          <img src={icon.icon} alt={icon.label} class="icon-img" />
+          <IcoImg src={icon.icon} cls="icon-img" alt={icon.label} />
           <span class="icon-label">{icon.label}</span>
         </a>
       {:else}
         <a href={icon.target} class="icon" aria-label={icon.label}>
-          <img src={icon.icon} alt={icon.label} class="icon-img" />
+          <IcoImg src={icon.icon} cls="icon-img" alt={icon.label} />
           <span class="icon-label">{icon.label}</span>
         </a>
       {/if}
@@ -140,7 +141,7 @@
     background: rgba(255, 255, 255, 0.1);
   }
 
-  .icon-img {
+  .icon :global(.icon-img) {
     width: 48px;
     height: 48px;
     border-radius: 10px;

@@ -1,5 +1,6 @@
 <script lang="ts">
   import type { ListFolderItem } from '$lib/types/desktop';
+  import IcoImg from './IcoImg.svelte';
 
   let {
     id,
@@ -34,7 +35,7 @@
           rel="noopener noreferrer"
           aria-label="{item.title} — {item.subtitle ?? ''}"
         >
-          <img src={item.icon} alt="" class="row-icon" aria-hidden="true" />
+          <IcoImg src={item.icon} cls="row-icon" />
           <div class="row-text">
             <span class="row-title">{item.title}</span>
             {#if item.subtitle}
@@ -141,7 +142,7 @@
     background: rgba(255, 255, 255, 0.08);
   }
 
-  .row-icon {
+  .row :global(.row-icon) {
     width: 40px;
     height: 40px;
     border-radius: 8px;

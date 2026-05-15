@@ -1,8 +1,11 @@
 [
   {
+    "id": "resonance-xenon-3",
     "src": "/wallpapers/resonance-xenon-3.png",
     "title": "Resonance Xenon 3",
     "author": "Oxen Studio",
-    "url": "https://www.patreon.com/posts/free-5k-156956177"
+    "url": "https://www.patreon.com/posts/free-5k-156956177",
+    "active": true,
+    "r2Key": null
   }
 ]

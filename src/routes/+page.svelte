@@ -1,21 +1,29 @@
 <script lang="ts">
   import DesktopIcon from '$lib/components/DesktopIcon.svelte';
   import icons from '$lib/data/desktop_icons.json';
-  import wallpapers from '$lib/data/wallpapers.json';
+  import wallpapersRaw from '$lib/data/wallpapers.json';
   import type { DesktopIcon as DesktopIconType } from '$lib/types/desktop';
 
-  type WallpaperEntry = { src: string; title: string; author: string; url?: string; };
+  type WallpaperEntry = { src: string; title: string; author: string; url?: string; active?: boolean; };
 
-  // The wallpaper title is set in Wallpaper.svelte via localStorage.
-  // We read the used list to show credits for the current wallpaper.
+  const allWallpapers = wallpapersRaw as WallpaperEntry[];
+  const activeWallpapers = allWallpapers.filter(w => w.active !== false);
+  const wpPool = activeWallpapers.length > 0 ? activeWallpapers : allWallpapers;
+
+  const USED_KEY = 'wallpaper-used';
+
+  // Shows credit for the wallpaper currently displayed by Wallpaper.svelte.
+  // Wallpaper.svelte stores the src of the last-picked wallpaper in localStorage.
   function getCurrentWallpaper(): WallpaperEntry {
-    if (typeof localStorage === 'undefined') return wallpapers[0] as unknown as WallpaperEntry;
-    const USED_KEY = 'wallpaper-used';
-    let used: number[] = [];
+    if (typeof localStorage === 'undefined') return wpPool[0];
+    let used: string[] = [];
     try { used = JSON.parse(localStorage.getItem(USED_KEY) ?? '[]'); } catch { used = []; }
-    // The most recently picked is the last element in `used`
-    const idx = used.length > 0 ? used[used.length - 1] : 0;
-    return (wallpapers[idx] ?? wallpapers[0]) as unknown as WallpaperEntry;
+    const lastSrc = used.length > 0 ? used[used.length - 1] : null;
+    if (lastSrc) {
+      const found = wpPool.find(w => w.src === lastSrc);
+      if (found) return found;
+    }
+    return wpPool[0];
   }
 
   const wp = getCurrentWallpaper();

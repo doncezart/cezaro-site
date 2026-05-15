@@ -57,31 +57,19 @@
   },
   {
     "id": "instagram",
-    "type": "list-folder",
+    "type": "simple",
     "icon": "/icons/instagram.svg",
     "label": "Instagram",
-    "children": [
-      {
-        "icon": "/icons/instagram.svg",
-        "title": "@cezar.ique",
-        "subtitle": "Personal",
-        "url": "https://instagram.com/cezar.ique"
-      }
-    ]
+    "target": "https://www.instagram.com/cezar.ique",
+    "external": true
   },
   {
     "id": "youtube",
-    "type": "list-folder",
+    "type": "simple",
     "icon": "/icons/youtube.svg",
     "label": "YouTube",
-    "children": [
-      {
-        "icon": "/icons/youtube.svg",
-        "title": "@graphic_design",
-        "subtitle": "Design channel",
-        "url": "https://www.youtube.com/@graphic_design"
-      }
-    ]
+    "target": "https://www.youtube.com/@graphic_design",
+    "external": true
   },
   {
     "id": "github",
