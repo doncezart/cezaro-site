@@ -1,4 +1,5 @@
 <script lang="ts">
+  import 'highlight.js/styles/github.css';
   import Wallpaper from '$lib/components/Wallpaper.svelte';
   import Taskbar from '$lib/components/Taskbar.svelte';
   import type { LayoutData } from './$types';

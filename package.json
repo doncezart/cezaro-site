@@ -53,6 +53,7 @@
 		"@oslojs/encoding": "^1.1.0",
 		"@paralleldrive/cuid2": "^3.3.0",
 		"drizzle-orm": "^0.45.2",
+		"highlight.js": "^11.11.1",
 		"postgres": "^3.4.9",
 		"rehype-autolink-headings": "^7.1.0",
 		"rehype-external-links": "^3.0.0",
