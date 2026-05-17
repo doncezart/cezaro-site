@@ -46,6 +46,7 @@
 	},
 	"dependencies": {
 		"@aws-sdk/client-s3": "^3.1046.0",
+		"@aws-sdk/s3-request-presigner": "^3.1048.0",
 		"@codemirror/commands": "^6.10.3",
 		"@codemirror/lang-markdown": "^6.5.0",
 		"@codemirror/language": "^6.12.3",
