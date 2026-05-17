@@ -8,7 +8,7 @@ declare global {
     }
     interface PageState {
       openFolder?: string;   // desktop icon id of open folder overlay
-      photoId?: number;      // photo_item id for lightbox
+      mediaItemId?: number;  // media_item id for lightbox
     }
   }
 }

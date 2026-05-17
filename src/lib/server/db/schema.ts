@@ -137,9 +137,9 @@ export const noteMedia = pgTable('note_media', {
 	createdAt: timestamp('created_at', { withTimezone: true, mode: 'date' }).notNull().defaultNow()
 });
 
-// ── Photos (unchanged) ────────────────────────────────────────────────────────
+// ── Media ─────────────────────────────────────────────────────────────────────
 
-export const photoAlbum = pgTable('photo_album', {
+export const mediaAlbum = pgTable('media_album', {
 	id: serial('id').primaryKey(),
 	name: text('name').notNull(),
 	slug: text('slug').notNull().unique(),
@@ -150,30 +150,49 @@ export const photoAlbum = pgTable('photo_album', {
 	createdAt: timestamp('created_at', { withTimezone: true, mode: 'date' }).notNull().defaultNow()
 });
 
-export const photoItem = pgTable('photo_item', {
+export const mediaItem = pgTable('media_item', {
 	id: serial('id').primaryKey(),
-	albumId: integer('album_id').notNull().references(() => photoAlbum.id, { onDelete: 'cascade' }),
-	title: text('title'),
+	albumId: integer('album_id').references(() => mediaAlbum.id, { onDelete: 'set null' }),
+	title: text('title').notNull(),
 	description: text('description'),
-	mediaUrl: text('media_url').notNull(),
+	notes: text('notes'),
+	mediaType: text('media_type').notNull(),
+	mediaUrl: text('media_url'),
 	thumbnailUrl: text('thumbnail_url'),
 	blurDataUrl: text('blur_data_url'),
-	mediaType: text('media_type').notNull().default('image'),
 	previewUrl: text('preview_url'),
+	youtubeId: text('youtube_id'),
+	sourceUrl: text('source_url'),
+	creatorName: text('creator_name'),
+	creatorUrl: text('creator_url'),
 	position: integer('position').notNull().default(0),
-	createdAt: timestamp('created_at', { withTimezone: true, mode: 'date' }).notNull().defaultNow()
+	visible: boolean('visible').notNull().default(true),
+	createdAt: timestamp('created_at', { withTimezone: true, mode: 'date' }).notNull().defaultNow(),
+	updatedAt: timestamp('updated_at', { withTimezone: true, mode: 'date' }).notNull().defaultNow()
 });
 
-export const photoTag = pgTable('photo_tag', {
+export const mediaItemImage = pgTable('media_item_image', {
+	id: serial('id').primaryKey(),
+	itemId: integer('item_id').notNull().references(() => mediaItem.id, { onDelete: 'cascade' }),
+	mediaUrl: text('media_url').notNull(),
+	thumbnailUrl: text('thumbnail_url'),
+	position: integer('position').notNull().default(0)
+});
+
+export const mediaTag = pgTable('media_tag', {
 	id: serial('id').primaryKey(),
 	name: text('name').notNull().unique(),
 	slug: text('slug').notNull().unique()
 });
 
-export const photoItemTag = pgTable('photo_item_tag', {
-	itemId: integer('item_id').notNull().references(() => photoItem.id, { onDelete: 'cascade' }),
-	tagId: integer('tag_id').notNull().references(() => photoTag.id, { onDelete: 'cascade' })
-});
+export const mediaItemTag = pgTable(
+	'media_item_tag',
+	{
+		itemId: integer('item_id').notNull().references(() => mediaItem.id, { onDelete: 'cascade' }),
+		tagId: integer('tag_id').notNull().references(() => mediaTag.id, { onDelete: 'cascade' })
+	},
+	(t) => [primaryKey({ columns: [t.itemId, t.tagId] })]
+);
 
 // ── Music (unchanged) ─────────────────────────────────────────────────────────
 
@@ -206,6 +225,9 @@ export type TagTranslation = typeof tagTranslation.$inferSelect;
 export type NoteCategory = typeof noteCategory.$inferSelect;
 export type NoteTag = typeof noteTag.$inferSelect;
 export type NoteMedia = typeof noteMedia.$inferSelect;
-export type PhotoAlbum = typeof photoAlbum.$inferSelect;
-export type PhotoItem = typeof photoItem.$inferSelect;
+export type MediaAlbum = typeof mediaAlbum.$inferSelect;
+export type MediaItem = typeof mediaItem.$inferSelect;
+export type MediaItemImage = typeof mediaItemImage.$inferSelect;
+export type MediaTag = typeof mediaTag.$inferSelect;
+export type MediaItemTag = typeof mediaItemTag.$inferSelect;
 export type Song = typeof song.$inferSelect;
