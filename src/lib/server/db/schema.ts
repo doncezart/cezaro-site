@@ -194,7 +194,7 @@ export const mediaItemTag = pgTable(
 	(t) => [primaryKey({ columns: [t.itemId, t.tagId] })]
 );
 
-// ── Music (unchanged) ─────────────────────────────────────────────────────────
+// ── Music ─────────────────────────────────────────────────────────────────────
 
 export const song = pgTable('song', {
 	id: serial('id').primaryKey(),
@@ -204,11 +204,57 @@ export const song = pgTable('song', {
 	year: integer('year'),
 	moods: text('moods').array().notNull().default([]),
 	genres: text('genres').array().notNull().default([]),
-	previewUrl: text('preview_url').notNull(),
+	/** Full-length audio file on R2. Set after upload. */
+	fileUrl: text('file_url'),
+	/** Total song duration in seconds. Set by ffprobe after upload. */
+	fullDuration: integer('full_duration'),
+	/** Legacy single preview URL (nullable — new songs use song_snippet). */
+	previewUrl: text('preview_url'),
 	externalUrl: text('external_url'),
 	thumbnailUrl: text('thumbnail_url'),
 	blurDataUrl: text('blur_data_url'),
 	createdAt: timestamp('created_at', { withTimezone: true, mode: 'date' }).notNull().defaultNow()
+});
+
+/**
+ * A server-cut audio clip derived from a song.
+ * startSec / endSec are relative to the original song file.
+ * cdnUrl is the R2 URL of the cut clip.
+ * albumPreviewOffsetStart / albumPreviewOffsetEnd are seconds *within the clip file*
+ * that are played during album previews (defaults: 0 / clip duration).
+ */
+export const songSnippet = pgTable('song_snippet', {
+	id: serial('id').primaryKey(),
+	songId: integer('song_id').notNull().references(() => song.id, { onDelete: 'cascade' }),
+	startSec: integer('start_sec').notNull(),
+	endSec: integer('end_sec').notNull(),
+	cdnUrl: text('cdn_url').notNull(),
+	label: text('label'),
+	albumPreviewOffsetStart: integer('album_preview_offset_start'),
+	albumPreviewOffsetEnd: integer('album_preview_offset_end'),
+	displayOrder: integer('display_order').notNull().default(0)
+});
+
+export const musicAlbum = pgTable('music_album', {
+	id: serial('id').primaryKey(),
+	title: text('title').notNull(),
+	artist: text('artist'),
+	year: integer('year'),
+	thumbnailUrl: text('thumbnail_url'),
+	blurDataUrl: text('blur_data_url'),
+	spotifyUrl: text('spotify_url'),
+	appleMusicUrl: text('apple_music_url'),
+	youtubeUrl: text('youtube_url'),
+	tidalUrl: text('tidal_url'),
+	soundcloudUrl: text('soundcloud_url'),
+	bandcampUrl: text('bandcamp_url'),
+	createdAt: timestamp('created_at', { withTimezone: true, mode: 'date' }).notNull().defaultNow()
+});
+
+export const musicAlbumSong = pgTable('music_album_song', {
+	albumId: integer('album_id').notNull().references(() => musicAlbum.id, { onDelete: 'cascade' }),
+	songId: integer('song_id').notNull().references(() => song.id, { onDelete: 'cascade' }),
+	trackNumber: integer('track_number').notNull().default(0)
 });
 
 // ── Type exports ──────────────────────────────────────────────────────────────
@@ -231,3 +277,6 @@ export type MediaItemImage = typeof mediaItemImage.$inferSelect;
 export type MediaTag = typeof mediaTag.$inferSelect;
 export type MediaItemTag = typeof mediaItemTag.$inferSelect;
 export type Song = typeof song.$inferSelect;
+export type SongSnippet = typeof songSnippet.$inferSelect;
+export type MusicAlbum = typeof musicAlbum.$inferSelect;
+export type MusicAlbumSong = typeof musicAlbumSong.$inferSelect;
