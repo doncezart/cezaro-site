@@ -251,11 +251,15 @@ export const musicAlbum = pgTable('music_album', {
 	createdAt: timestamp('created_at', { withTimezone: true, mode: 'date' }).notNull().defaultNow()
 });
 
-export const musicAlbumSong = pgTable('music_album_song', {
-	albumId: integer('album_id').notNull().references(() => musicAlbum.id, { onDelete: 'cascade' }),
-	songId: integer('song_id').notNull().references(() => song.id, { onDelete: 'cascade' }),
-	trackNumber: integer('track_number').notNull().default(0)
-});
+export const musicAlbumSong = pgTable(
+	'music_album_song',
+	{
+		albumId: integer('album_id').notNull().references(() => musicAlbum.id, { onDelete: 'cascade' }),
+		songId: integer('song_id').notNull().references(() => song.id, { onDelete: 'cascade' }),
+		trackNumber: integer('track_number').notNull().default(0)
+	},
+	(t) => [primaryKey({ columns: [t.albumId, t.songId] })]
+);
 
 // ── Type exports ──────────────────────────────────────────────────────────────
 
