@@ -1,10 +1,15 @@
 <script lang="ts">
   import 'highlight.js/styles/github.css';
+  import { onMount } from 'svelte';
   import Wallpaper from '$lib/components/Wallpaper.svelte';
   import Taskbar from '$lib/components/Taskbar.svelte';
+  import { player } from '$lib/stores/player.svelte';
   import type { LayoutData } from './$types';
 
   let { children, data }: { children: import('svelte').Snippet; data: LayoutData } = $props();
+
+  let audioEl: HTMLAudioElement;
+  onMount(() => { player.register(audioEl); });
 </script>
 
 <svelte:head>
@@ -15,6 +20,7 @@
 
 <!-- Layer 0: Wallpaper (fixed, full-viewport) -->
 <Wallpaper />
+<audio bind:this={audioEl} style="display:none" aria-hidden="true"></audio>
 
 <!-- Layer 10: Page content -->
 <main class="content">
