@@ -58,13 +58,14 @@ export const player = {
   get clipDurationSec() { return clipDurationSec; },
   get fullSongTimeSec() { return fullSongTimeSec; },
   get queuePreviewMode() { return queuePreviewMode; },
+  get queue() { return queue; },
+  get queueIndex() { return queueIndex; },
 
   register(el: HTMLAudioElement): void {
     audioEl = el;
 
     el.addEventListener('timeupdate', () => {
       clipTimeSec = el.currentTime;
-      clipDurationSec = isFinite(el.duration) ? el.duration : 0;
 
       // Album preview: stop clip at albumPreviewOffsetEnd and advance queue
       if (queuePreviewMode && currentItem) {
