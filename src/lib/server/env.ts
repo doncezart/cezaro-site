@@ -1,4 +1,5 @@
 import { env } from '$env/dynamic/private';
+import { building } from '$app/environment';
 
 const REQUIRED = [
 	'DATABASE_URL',
@@ -10,7 +11,8 @@ const REQUIRED = [
 ] as const;
 
 const missing = REQUIRED.filter((k) => !env[k] || env[k].includes('replace-me'));
-if (missing.length) {
+// Checked at runtime only: the build analyses routes without any secrets.
+if (missing.length && !building) {
 	throw new Error(
 		`Missing or placeholder environment variables: ${missing.join(', ')}. See .env.example.`,
 	);
