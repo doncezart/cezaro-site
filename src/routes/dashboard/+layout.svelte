@@ -23,6 +23,7 @@
         onclick={() => (sidebarOpen = true)}
         aria-label="Open navigation"
         aria-expanded={sidebarOpen}
+        aria-controls="dashboard-mobile-nav"
       >
         <span></span><span></span><span></span>
       </button>
@@ -35,7 +36,7 @@
 
   <!-- Mobile sidebar overlay — rendered at layout level so it covers full AppWindow body -->
   {#if sidebarOpen}
-    <div class="mobile-overlay" role="dialog" aria-modal="true" aria-label="Navigation">
+    <div class="mobile-overlay" id="dashboard-mobile-nav" role="dialog" aria-modal="true" aria-label="Navigation">
       <button
         class="overlay-backdrop"
         onclick={() => (sidebarOpen = false)}

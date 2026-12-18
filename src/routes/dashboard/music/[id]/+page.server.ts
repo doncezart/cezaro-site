@@ -6,6 +6,11 @@ import { song, songSnippet } from '$lib/server/db/schema';
 import { cutAndUploadSnippet, getAudioDuration } from '$lib/server/audio-service';
 import { uploadToR2, r2PublicUrl } from '$lib/server/r2';
 import { loadSongWithSnippets } from '$lib/server/music-queries';
+import { FIELD_LIMITS } from '$lib/server/validate';
+
+function cap(value: string | null, max: number): string | null {
+  return value && value.length > max ? value.slice(0, max) : value;
+}
 
 export const load: PageServerLoad = async ({ params }) => {
   const id = Number(params.id);
@@ -23,16 +28,17 @@ export const actions: Actions = {
     const data = await request.formData();
     const title = data.get('title')?.toString().trim();
     if (!title) return fail(400, { error: 'Title is required.' });
+    if (title.length > FIELD_LIMITS.title) return fail(400, { error: `Title too long (max ${FIELD_LIMITS.title}).` });
 
-    const artist = data.get('artist')?.toString().trim() ?? '';
-    const albumVal = data.get('album')?.toString().trim() || null;
+    const artist = (data.get('artist')?.toString().trim() ?? '').slice(0, FIELD_LIMITS.shortLabel);
+    const albumVal = cap(data.get('album')?.toString().trim() || null, FIELD_LIMITS.shortLabel);
     const yearRaw = data.get('year')?.toString().trim();
     const year = yearRaw ? Number(yearRaw) : null;
-    const externalUrl = data.get('external_url')?.toString().trim() || null;
-    const thumbnailUrl = data.get('thumbnail_url')?.toString().trim() || null;
-    const blurDataUrl = data.get('blur_data_url')?.toString().trim() || null;
-    const moods = (data.get('moods')?.toString() ?? '').split(',').map((s) => s.trim()).filter(Boolean);
-    const genres = (data.get('genres')?.toString() ?? '').split(',').map((s) => s.trim()).filter(Boolean);
+    const externalUrl = cap(data.get('external_url')?.toString().trim() || null, FIELD_LIMITS.url);
+    const thumbnailUrl = cap(data.get('thumbnail_url')?.toString().trim() || null, FIELD_LIMITS.url);
+    const blurDataUrl = cap(data.get('blur_data_url')?.toString().trim() || null, FIELD_LIMITS.url * 4);
+    const moods = (data.get('moods')?.toString() ?? '').split(',').map((s) => s.trim().slice(0, FIELD_LIMITS.tagName)).filter(Boolean).slice(0, 50);
+    const genres = (data.get('genres')?.toString() ?? '').split(',').map((s) => s.trim().slice(0, FIELD_LIMITS.tagName)).filter(Boolean).slice(0, 50);
 
     if (year !== null && (!Number.isInteger(year) || year < 1900 || year > 2100)) {
       return fail(400, { error: 'Year must be 1900–2100.' });
@@ -49,6 +55,11 @@ export const actions: Actions = {
     const data = await request.formData();
     const file = data.get('audio') as File | null;
     if (!file || file.size === 0) return fail(400, { error: 'No file provided.' });
+
+    const MAX_AUDIO_BYTES = 200 * 1024 * 1024; // 200 MiB
+    if (file.size > MAX_AUDIO_BYTES) {
+      return fail(413, { error: `File too large (max ${MAX_AUDIO_BYTES / 1024 / 1024} MiB).` });
+    }
 
     const allowedTypes = ['audio/mpeg', 'audio/mp3', 'audio/wav', 'audio/ogg', 'audio/flac', 'audio/aac', 'audio/x-m4a'];
     if (!allowedTypes.includes(file.type)) {
@@ -73,7 +84,7 @@ export const actions: Actions = {
     const data = await request.formData();
     const startSec = Number(data.get('start_sec'));
     const endSec = Number(data.get('end_sec'));
-    const label = data.get('label')?.toString().trim() || null;
+    const label = data.get('label')?.toString().trim().slice(0, FIELD_LIMITS.shortLabel) || null;
     const albumPreviewOffsetStart = data.get('preview_start') ? Number(data.get('preview_start')) : null;
     const albumPreviewOffsetEnd = data.get('preview_end') ? Number(data.get('preview_end')) : null;
 

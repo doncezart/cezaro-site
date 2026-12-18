@@ -1,0 +1,40 @@
+# Build artifacts
+.svelte-kit
+build
+node_modules
+
+# VCS
+.git
+.gitignore
+
+# Environment (never bake secrets into the image)
+.env
+.env.*
+!.env.example
+
+# Local-only files
+docs
+README.md
+SETUP.md
+AGENTS.md
+*.md
+!package.json
+
+# IDE / OS
+.vscode
+.idea
+.DS_Store
+Thumbs.db
+
+# Tests / logs / caches
+coverage
+*.log
+.cache
+.turbo
+.pnpm-store
+.parcel-cache
+
+# DB dumps / large local data
+*.sql
+*.dump
+postgres-data

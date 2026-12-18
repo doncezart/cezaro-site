@@ -10,7 +10,7 @@
 	<title>Login — ceza.ro</title>
 </svelte:head>
 
-<AppWindow title="Login" icon="/icons/tools.svg">
+<AppWindow title="Sign in" icon="/icons/app/tools.svg">
 	<div class="login-body">
 		<form method="POST" action="?/login" use:enhance>
 			<h1>Sign in</h1>
@@ -45,23 +45,31 @@
 		display: flex;
 		align-items: center;
 		justify-content: center;
-		height: 100%;
+		min-height: 100%;
 		padding: 32px;
 	}
 
+	/* A small white card on the frosted window, like a system sign-in sheet. */
 	form {
 		display: flex;
 		flex-direction: column;
 		gap: 16px;
 		width: 100%;
-		max-width: 320px;
+		max-width: 360px;
+		padding: 28px;
+		border-radius: 22px;
+		background: var(--ui-card);
+		box-shadow: var(--ui-card-shadow);
+		font-family: 'Lexend', sans-serif;
 	}
 
 	h1 {
-		font-family: 'Lexend', sans-serif;
-		font-size: 20px;
-		font-weight: 400;
-		color: white;
+		margin-bottom: 4px;
+		font-family: var(--ui-heading);
+		font-size: 26px;
+		font-weight: 600;
+		letter-spacing: -0.02em;
+		color: var(--ui-ink);
 	}
 
 	label {
@@ -71,53 +79,56 @@
 	}
 
 	label span {
-		font-family: 'Lexend', sans-serif;
-		font-size: 12px;
-		font-weight: 300;
-		color: rgba(255, 255, 255, 0.7);
+		font-size: 13px;
+		font-weight: 500;
+		color: var(--ui-muted);
 	}
 
 	input {
-		background: rgba(255, 255, 255, 0.08);
-		border: 1px solid rgba(255, 255, 255, 0.2);
-		border-radius: 8px;
-		padding: 10px 12px;
-		color: white;
+		height: 42px;
+		padding: 0 14px;
+		border: 0;
+		border-radius: 11px;
+		background: var(--ui-fill);
 		font-family: 'Lexend', sans-serif;
-		font-size: 14px;
+		font-size: 15px;
+		color: var(--ui-ink);
 		outline: none;
-		transition: border-color 150ms ease;
+		transition: background 150ms ease, box-shadow 150ms ease;
 	}
 
 	input:focus {
-		border-color: rgba(255, 255, 255, 0.5);
+		background: #fff;
+		box-shadow: 0 0 0 1px #2a6df4, 0 0 0 4px rgba(42, 109, 244, 0.18);
 	}
 
 	button[type='submit'] {
-		background: white;
-		color: black;
-		border: none;
-		border-radius: 8px;
-		padding: 10px 16px;
+		height: 44px;
+		margin-top: 6px;
+		border: 0;
+		border-radius: 12px;
+		background: var(--ui-ink);
 		font-family: 'Lexend', sans-serif;
-		font-size: 14px;
+		font-size: 15px;
 		font-weight: 500;
+		color: #fff;
 		cursor: pointer;
-		transition: opacity 150ms ease;
-		margin-top: 8px;
+		transition: opacity 150ms ease, transform 120ms ease;
 	}
 
 	button[type='submit']:hover {
-		opacity: 0.85;
+		opacity: 0.88;
+	}
+
+	button[type='submit']:active {
+		transform: scale(0.98);
 	}
 
 	.error {
-		background: rgba(255, 59, 48, 0.15);
-		border: 1px solid rgba(255, 59, 48, 0.4);
-		border-radius: 8px;
-		padding: 8px 12px;
-		font-family: 'Lexend', sans-serif;
-		font-size: 12px;
-		color: #ff6b6b;
+		padding: 10px 12px;
+		border-radius: 10px;
+		background: rgba(229, 32, 62, 0.08);
+		font-size: 13px;
+		color: #b4182f;
 	}
 </style>

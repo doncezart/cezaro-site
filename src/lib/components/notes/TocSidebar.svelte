@@ -76,8 +76,8 @@
   {/if}
 
   <div class="toc-actions">
-    <button class="toc-action-btn" onclick={scrollToTop}>↑ Back to top</button>
-    <a class="toc-action-btn" href="/notes/{lang}">← Back to Notes</a>
+    <button class="toc-action-btn" onclick={scrollToTop}>Back to top</button>
+    <a class="toc-action-btn" href="/notes/{lang}">All notes</a>
   </div>
 
   {#if suggestedNext}
@@ -86,9 +86,9 @@
       <a class="suggested__card" href="/notes/{lang}/{suggestedNext.slug}">
         <div class="suggested__title">{suggestedNext.title}</div>
         <div class="suggested__meta">
-          {#if suggestedDate}{suggestedDate}{/if}
+          {#if suggestedDate}<span>{suggestedDate}</span>{/if}
           {#if suggestedNext.readingTimeMinutes > 0}
-            · {suggestedNext.readingTimeMinutes} min
+            <span>{suggestedNext.readingTimeMinutes} min read</span>
           {/if}
         </div>
       </a>
@@ -98,112 +98,131 @@
 
 <style>
   .toc-sidebar {
-    font-family: Lexend, sans-serif;
+    padding: 22px 12px 24px;
+    font-family: 'Lexend', sans-serif;
     font-size: 13px;
-    padding: 24px 12px;
-    position: sticky;
-    top: 0;
-    max-height: 100vh;
-    overflow-y: auto;
   }
-  .toc-heading {
-    font-size: 11px;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
-    color: rgba(0, 0, 0, 0.4);
-    margin-bottom: 8px;
+
+  .toc-heading,
+  .suggested__label {
+    margin-bottom: 6px;
+    padding: 0 8px;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--ui-faint);
   }
+
   .toc-list {
-    list-style: none;
-    margin: 0;
-    padding: 0;
     display: flex;
     flex-direction: column;
-    gap: 2px;
+    gap: 1px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
   }
+
   .toc-h3 {
     padding-left: 12px;
   }
+
+  /* The heading you're reading gets a short yellow marker, the Notes colour. */
   .toc-link {
+    position: relative;
     display: block;
-    padding: 3px 6px;
-    border-radius: 4px;
-    text-decoration: none;
-    color: rgba(0, 0, 0, 0.55);
-    transition: color 0.1s, background 0.1s;
+    padding: 5px 8px;
+    border-radius: 8px;
     line-height: 1.4;
+    color: var(--ui-muted);
+    text-decoration: none;
+    transition: color 120ms ease, background 120ms ease;
   }
+
   .toc-link:hover {
-    color: #000;
-    background: rgba(0, 0, 0, 0.04);
+    background: var(--ui-fill);
+    color: var(--ui-ink);
   }
+
   .toc-link--active {
-    color: #000;
-    font-weight: 600;
-    background: rgba(0, 0, 0, 0.05);
+    color: var(--ui-ink);
+    font-weight: 500;
   }
+
+  .toc-link--active::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 7px;
+    bottom: 7px;
+    width: 2.5px;
+    border-radius: 2px;
+    background: #f2b600;
+  }
+
   .toc-divider {
-    border: none;
-    border-top: 1px solid rgba(0, 0, 0, 0.08);
-    margin: 12px 0;
+    margin: 14px 8px;
+    border: 0;
+    border-top: 1px solid var(--ui-line);
   }
+
   .toc-actions {
     display: flex;
     flex-direction: column;
-    gap: 4px;
+    gap: 1px;
   }
+
   .toc-action-btn {
     display: block;
+    padding: 6px 8px;
+    border: 0;
+    border-radius: 8px;
     background: none;
-    border: none;
-    cursor: pointer;
-    text-decoration: none;
-    font-family: Lexend, sans-serif;
-    font-size: 12px;
-    color: rgba(0, 0, 0, 0.5);
-    padding: 4px 6px;
-    border-radius: 4px;
+    font-family: 'Lexend', sans-serif;
+    font-size: 13px;
     text-align: left;
-    transition: color 0.1s, background 0.1s;
+    color: var(--ui-muted);
+    text-decoration: none;
+    cursor: pointer;
+    transition: color 120ms ease, background 120ms ease;
   }
+
   .toc-action-btn:hover {
-    color: #000;
-    background: rgba(0, 0, 0, 0.04);
+    background: var(--ui-fill);
+    color: var(--ui-ink);
   }
+
   .suggested {
-    margin-top: 20px;
+    margin-top: 22px;
   }
-  .suggested__label {
-    font-size: 11px;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
-    color: rgba(0, 0, 0, 0.4);
-    margin-bottom: 6px;
-  }
+
   .suggested__card {
     display: block;
-    background: rgba(255, 255, 255, 0.6);
-    border-radius: 8px;
-    padding: 10px 12px;
+    padding: 14px 14px 12px;
+    border-radius: 14px;
+    background: var(--ui-card);
+    box-shadow: var(--ui-card-shadow);
+    color: var(--ui-ink);
     text-decoration: none;
-    color: inherit;
-    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.07);
-    transition: box-shadow 0.15s;
+    transition: box-shadow 180ms ease, transform 180ms var(--ease-out);
   }
+
   .suggested__card:hover {
-    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1);
+    box-shadow: var(--ui-card-shadow-hover);
+    transform: translateY(-1px);
   }
+
   .suggested__title {
+    margin-bottom: 6px;
+    font-family: var(--ui-heading);
+    font-size: 15px;
     font-weight: 600;
-    font-size: 13px;
-    color: #111;
-    margin-bottom: 4px;
-    line-height: 1.4;
+    line-height: 1.3;
   }
+
   .suggested__meta {
-    font-size: 11px;
-    color: rgba(0, 0, 0, 0.4);
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 12px;
+    color: var(--ui-faint);
   }
 </style>

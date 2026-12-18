@@ -49,7 +49,7 @@
   });
 
   let autoSaveTimer: ReturnType<typeof setTimeout> | null = null;
-  let lastSavedAt: Date | null = $state(null);
+  let lastSavedAt = $state<Date | null>(null);
   let autoSaveLabel = $derived(
     lastSavedAt
       ? `Saved ${Math.round((Date.now() - lastSavedAt.getTime()) / 1000)}s ago`

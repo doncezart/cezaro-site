@@ -22,6 +22,7 @@
   let snipPreviewEnd = $state('');
 
   let confirmDelete = $state(false);
+  let saving = $state(false);
 </script>
 
 <svelte:head><title>Edit "{data.song.title}" — Dashboard — ceza.ro</title></svelte:head>
@@ -35,7 +36,7 @@
 
 <section class="card">
   <h2 class="card-title">Metadata</h2>
-  <form method="POST" action="?/save" use:enhance class="form-grid">
+  <form method="POST" action="?/save" use:enhance={() => { saving = true; return async ({ update }) => { await update(); saving = false; }; }} class="form-grid">
     <label class="field">
       <span class="fl">Title *</span>
       <input type="text" name="title" class="input" bind:value={title} required />
@@ -72,7 +73,7 @@
       <span class="fl">Genres <span class="hint">(comma-separated)</span></span>
       <input type="text" name="genres" class="input" bind:value={genres} placeholder="electronic, ambient" />
     </label>
-    <button type="submit" class="btn btn--primary">Save metadata</button>
+    <button type="submit" class="btn btn--primary" disabled={saving}>{saving ? 'Saving…' : 'Save metadata'}</button>
   </form>
 </section>
 

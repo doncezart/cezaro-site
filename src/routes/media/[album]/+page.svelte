@@ -84,45 +84,54 @@
   }
 
   let totalItems = $derived(data.albums.reduce((s, a) => s + a.itemCount, 0));
+  let sidebarOpen = $state(false);
 </script>
 
 <svelte:head>
   <title>{data.album.name} — Media — ceza.ro</title>
 </svelte:head>
 
-<AppWindow title={data.album.name} icon="/icons/media.svg" scrollable={false}>
+<AppWindow title={data.album.name} icon="/icons/app/media.svg" scrollable={false} onMenuClick={() => (sidebarOpen = !sidebarOpen)}>
   <div class="media-layout">
-    <MediaSidebar albums={data.albums} activeSlug={data.album.slug} totalItems={totalItems} />
+    <MediaSidebar albums={data.albums} activeSlug={data.album.slug} totalItems={totalItems} isOpen={sidebarOpen} onClose={() => (sidebarOpen = false)} />
+    {#if sidebarOpen}
+      <!-- svelte-ignore a11y_no_static_element_interactions -->
+      <div class="sidebar-backdrop" onclick={() => (sidebarOpen = false)} onkeydown={(e) => e.key === 'Enter' && (sidebarOpen = false)} role="button" tabindex="-1" aria-label="Close sidebar"></div>
+    {/if}
 
     <main class="media-main">
-      <!-- Controls row -->
-      <div class="controls">
-        <div class="tag-pills">
-          <button
-            class="tag-pill"
-            class:tag-pill--active={activeTags.size === 0}
-            onclick={() => (activeTags = new Set())}
-          >All</button>
-          {#each data.tags as tag (tag.id)}
-            <button
-              class="tag-pill"
-              class:tag-pill--active={activeTags.has(tag.slug)}
-              onclick={() => toggleTag(tag.slug)}
-            >{tag.name}</button>
-          {/each}
+      <header class="album-head">
+        <div>
+          <h1 class="page-title">{data.album.name}</h1>
+          <p class="count">{filteredItems.length} item{filteredItems.length === 1 ? '' : 's'}</p>
         </div>
-        <div class="col-control">
-          <span class="col-label">⊞</span>
+        <label class="col-control" title="Thumbnail size">
+          <svg viewBox="0 0 20 20" width="14" height="14" aria-hidden="true">
+            <rect x="3" y="3" width="6" height="6" rx="1.5" fill="currentColor" /><rect x="11" y="3" width="6" height="6" rx="1.5" fill="currentColor" />
+            <rect x="3" y="11" width="6" height="6" rx="1.5" fill="currentColor" /><rect x="11" y="11" width="6" height="6" rx="1.5" fill="currentColor" />
+          </svg>
           <input
             type="range"
             min="1"
             max="6"
-            value={columns}
-            oninput={(e) => setColumns(parseInt((e.currentTarget as HTMLInputElement).value, 10))}
-            aria-label="Grid columns"
+            value={7 - columns}
+            oninput={(e) => setColumns(7 - parseInt((e.currentTarget as HTMLInputElement).value, 10))}
+            aria-label="Thumbnail size"
           />
+          <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true">
+            <rect x="3" y="3" width="14" height="14" rx="3" fill="currentColor" />
+          </svg>
+        </label>
+      </header>
+
+      {#if data.tags.length > 0}
+        <div class="tag-pills" role="group" aria-label="Filter by tag">
+          <button class="chip" aria-pressed={activeTags.size === 0} onclick={() => (activeTags = new Set())}>All</button>
+          {#each data.tags as tag (tag.id)}
+            <button class="chip" aria-pressed={activeTags.has(tag.slug)} onclick={() => toggleTag(tag.slug)}>{tag.name}</button>
+          {/each}
         </div>
-      </div>
+      {/if}
 
       <!-- Gallery -->
       <div class="gallery-wrap">
@@ -150,52 +159,128 @@
 <style>
   .media-layout {
     display: grid;
-    grid-template-columns: 240px 1fr;
+    grid-template-columns: var(--ui-sidebar-width) 1fr;
     height: 100%;
     overflow: hidden;
   }
+
   .media-main {
-    overflow-y: auto;
-    background: rgba(255, 255, 255, 0.65);
     display: flex;
     flex-direction: column;
-  }
-  .controls {
-    display: flex;
-    align-items: center;
-    gap: 16px;
-    padding: 12px 20px;
-    border-bottom: 1px solid rgba(0, 0, 0, 0.07);
-    flex-wrap: wrap;
-    flex-shrink: 0;
-  }
-  .tag-pills { display: flex; flex-wrap: wrap; gap: 6px; flex: 1; }
-  .tag-pill {
-    font-family: Lexend, sans-serif;
-    font-size: 12px;
-    padding: 4px 12px;
-    border-radius: 14px;
-    border: 1px solid rgba(0, 0, 0, 0.15);
-    background: transparent;
-    color: rgba(0, 0, 0, 0.6);
-    cursor: pointer;
-    transition: background 0.1s, color 0.1s;
-  }
-  .tag-pill:hover { background: rgba(0, 0, 0, 0.06); }
-  .tag-pill--active { background: #1a1a1a; color: #fff; border-color: #1a1a1a; }
-  .col-control { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
-  .col-label { font-size: 14px; color: rgba(0, 0, 0, 0.4); }
-  .col-control input[type=range] { width: 80px; cursor: pointer; }
-  .gallery-wrap { flex: 1; padding: 16px 20px; overflow-y: auto; }
-  .sentinel { height: 1px; margin-top: 40px; }
-  .empty {
-    font-family: Lexend, sans-serif;
-    font-size: 14px;
-    color: rgba(0, 0, 0, 0.4);
-    padding: 40px 20px;
+    overflow-y: auto;
+    padding: 26px 32px 40px;
+    background: var(--ui-pane);
   }
 
-  @media (max-width: 640px) {
-    .media-layout { grid-template-columns: 1fr; }
+  .album-head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 20px;
+    margin-bottom: 16px;
+  }
+
+  .page-title {
+    font-family: var(--ui-heading);
+    font-size: 30px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    color: var(--ui-ink);
+  }
+
+  .count {
+    margin-top: 2px;
+    font-family: 'Lexend', sans-serif;
+    font-size: 13px;
+    color: var(--ui-faint);
+  }
+
+  /* Thumbnail size: small grid on the left, big tile on the right. */
+  .col-control {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex: none;
+    margin-bottom: 4px;
+    color: var(--ui-faint);
+  }
+
+  .col-control input[type='range'] {
+    width: 96px;
+    accent-color: #6c5ce7;
+    cursor: pointer;
+  }
+
+  .tag-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 18px;
+  }
+
+  .chip {
+    height: 30px;
+    padding: 0 14px;
+    border: 0;
+    border-radius: 999px;
+    background: var(--ui-fill);
+    font-family: 'Lexend', sans-serif;
+    font-size: 13px;
+    color: var(--ui-muted);
+    cursor: pointer;
+    transition: background 120ms ease, color 120ms ease;
+  }
+
+  .chip:hover {
+    background: var(--ui-fill-hover);
+    color: var(--ui-ink);
+  }
+
+  .chip[aria-pressed='true'] {
+    background: var(--ui-ink);
+    color: #fff;
+  }
+
+  .gallery-wrap {
+    flex: 1;
+  }
+
+  .sentinel {
+    height: 1px;
+    margin-top: 40px;
+  }
+
+  .empty {
+    padding: 40px 0;
+    font-family: 'Lexend', sans-serif;
+    font-size: 14px;
+    color: var(--ui-faint);
+  }
+
+  .sidebar-backdrop {
+    display: none;
+  }
+
+  @media (max-width: 768px) {
+    .media-layout {
+      grid-template-columns: 1fr;
+    }
+
+    .media-main {
+      padding: 18px 14px calc(var(--taskbar-height) + var(--taskbar-margin) * 2 + 24px);
+      background: none;
+    }
+
+    .page-title {
+      font-size: 28px;
+    }
+
+    .sidebar-backdrop {
+      display: block;
+      position: fixed;
+      inset: 0;
+      z-index: 199;
+      background: rgba(8, 10, 16, 0.3);
+    }
   }
 </style>

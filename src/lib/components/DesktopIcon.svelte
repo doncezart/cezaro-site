@@ -2,12 +2,21 @@
   import { pushState } from '$app/navigation';
   import { page } from '$app/state';
   import type { DesktopIcon } from '$lib/types/desktop';
-  import GridFolderOverlay from './GridFolderOverlay.svelte';
-  import ListFolderOverlay from './ListFolderOverlay.svelte';
+  import { noteOrigin, appOf, hasBooted } from '$lib/transitions';
+  import DesktopSheet from './DesktopSheet.svelte';
+  import FolderRow from './FolderRow.svelte';
   import IcoImg from './IcoImg.svelte';
 
-  let { icon }: { icon: DesktopIcon } = $props();
+  let { icon, index = 0 }: { icon: DesktopIcon; index?: number } = $props();
 
+  // The app icon that grows into the app's window when it opens.
+  let tileEl = $state<HTMLElement | null>(null);
+
+  // The start-up entrance plays on the first visit only; coming back from an
+  // app, the desktop settles in as a whole instead (see $lib/transitions).
+  const intro = !hasBooted();
+
+  // Folders open with shallow routing, so the phone's back gesture closes them.
   function openFolder() {
     pushState('', { openFolder: icon.id });
   }
@@ -18,153 +27,200 @@
 
   const isOpen = $derived(page.state.openFolder === icon.id);
 
-  const childCount = $derived(
-    icon.type === 'list-folder' ? icon.children.length : 0
+  // The small icons drawn on a folder's tile. A folder shows up to four,
+  // filled from the top, so one with two apps has them along its top row.
+  const minis = $derived(
+    icon.type === 'grid-folder'
+      ? icon.children.map((child) => child.icon).slice(0, 4)
+      : icon.type === 'list-folder'
+        ? icon.children.map((child) => child.icon).slice(0, 4)
+        : []
   );
-
-  function splitLabel(text: string): string {
-    if (text.length <= 10) return text;
-    const words = text.split(' ');
-    if (words.length >= 2) {
-      let best = 0;
-      let bestDiff = Infinity;
-      for (let i = 1; i < words.length; i++) {
-        const diff = Math.abs(
-          words.slice(0, i).join(' ').length - words.slice(i).join(' ').length
-        );
-        if (diff < bestDiff) { bestDiff = diff; best = i; }
-      }
-      return words.slice(0, best).join(' ') + '\n' + words.slice(best).join(' ');
-    }
-    const sep = text.lastIndexOf('_', Math.floor(text.length / 2) + 2);
-    if (sep > 0) return text.slice(0, sep + 1) + '\n' + text.slice(sep + 1);
-    const mid = Math.ceil(text.length / 2);
-    return text.slice(0, mid) + '\n' + text.slice(mid);
-  }
 </script>
 
-<!-- Simple icon (internal nav) -->
-{#if icon.type === 'simple' && !icon.external}
-  <a href={icon.target} class="cell" aria-label={icon.label}>
-    <div class="icon-wrap">
-      <IcoImg src={icon.icon} cls="icon-img" />
-    </div>
-    <span class="label">{splitLabel(icon.label)}</span>
-  </a>
-
-<!-- Simple icon (external link) -->
-{:else if icon.type === 'simple' && icon.external}
-  <a href={icon.target} class="cell" target="_blank" rel="noopener noreferrer" aria-label={icon.label}>
-    <div class="icon-wrap">
-      <IcoImg src={icon.icon} cls="icon-img" />
-      <svg class="ext-badge" viewBox="0 0 10 10" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-        <rect width="10" height="10" rx="2" fill="rgba(0,0,0,0.65)"/>
-        <path d="M2.5 7.5 L7 3 M4.5 3 H7 V5.5" stroke="white" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-      </svg>
-    </div>
-    <span class="label">{splitLabel(icon.label)}</span>
-  </a>
-
-<!-- Grid folder -->
-{:else if icon.type === 'grid-folder'}
-  <button class="cell" onclick={openFolder} aria-label="Open {icon.label}" aria-expanded={isOpen}>
-    <div class="icon-wrap">
-      <IcoImg src={icon.icon} cls="icon-img" />
-    </div>
-    <span class="label">{splitLabel(icon.label)}</span>
-  </button>
-  {#if isOpen}
-    <GridFolderOverlay id={icon.id} label={icon.label} children={icon.children} onclose={closeFolder} />
+{#if icon.type === 'simple'}
+  {#if icon.external}
+    <a
+      href={icon.target}
+      class="cell"
+      class:intro
+      style="--i: {index}"
+      target="_blank"
+      rel="noopener noreferrer"
+      title={icon.description}
+    >
+      <span class="tile">
+        <IcoImg src={icon.icon} cls="app-icon" width={64} height={64} />
+      </span>
+      <span class="label">{icon.label}</span>
+    </a>
+  {:else}
+    <a
+      href={icon.target}
+      class="cell"
+      class:intro
+      style="--i: {index}"
+      title={icon.description}
+      onclick={() => noteOrigin(tileEl)}
+    >
+      <span class="tile" bind:this={tileEl} data-app-icon="desktop" data-app={appOf(icon.target)}>
+        <IcoImg src={icon.icon} cls="app-icon" width={64} height={64} />
+      </span>
+      <span class="label">{icon.label}</span>
+    </a>
   {/if}
-
-<!-- List folder → count badge, overlay (always) -->
-{:else if icon.type === 'list-folder'}
-  <button class="cell" onclick={openFolder} aria-label="Open {icon.label}" aria-expanded={isOpen}>
-    <div class="icon-wrap">
-      <IcoImg src={icon.icon} cls="icon-img" />
-      <span class="count-badge" aria-hidden="true">{childCount}</span>
-    </div>
-    <span class="label">{splitLabel(icon.label)}</span>
+{:else}
+  <button
+    class="cell"
+    class:intro
+    style="--i: {index}"
+    onclick={openFolder}
+    aria-haspopup="dialog"
+    aria-expanded={isOpen}
+  >
+    <span class="tile folder" aria-hidden="true">
+      {#each minis as mini}
+        <IcoImg src={mini} cls="mini" width={24} height={24} />
+      {/each}
+    </span>
+    <span class="label">{icon.label}</span>
   </button>
+
   {#if isOpen}
-    <ListFolderOverlay id={icon.id} label={icon.label} children={icon.children} onclose={closeFolder} />
+    <DesktopSheet title={icon.label} onclose={closeFolder}>
+      {#if icon.type === 'grid-folder'}
+        {#each icon.children as child (child.id)}
+          <FolderRow
+            icon={child.icon}
+            label={child.label}
+            description={child.description}
+            href={child.target}
+            external={child.external}
+          />
+        {/each}
+      {:else}
+        {#each icon.children as child}
+          <FolderRow
+            icon={child.icon}
+            label={child.title}
+            description={child.subtitle}
+            href={child.url}
+            external={/^https?:/.test(child.url)}
+          />
+        {/each}
+      {/if}
+    </DesktopSheet>
   {/if}
 {/if}
 
 <style>
   .cell {
+    /* Set by the desktop: 56px on computers, 62px on phones. */
+    --icon: var(--desktop-icon, 56px);
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 5px;
-    width: 72px;
-    background: none;
-    border: none;
-    cursor: pointer;
-    text-decoration: none;
-    transition: transform 180ms var(--ease-spring);
-    -webkit-tap-highlight-color: transparent;
+    gap: var(--desktop-icon-gap, 5px);
+    width: 100%;
     padding: 0;
+    border: 0;
+    background: none;
+    color: #fff;
+    font: inherit;
+    text-decoration: none;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
   }
 
-  .cell:hover { transform: scale(1.1); }
-  .cell:active { transform: scale(0.92); transition-duration: 80ms; }
+  /* Start-up: rises into place, one after another down the column. */
+  .cell.intro {
+    animation: icon-in 520ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
+    animation-delay: calc(140ms + (var(--i, 0) + var(--stagger-offset, 0)) * 45ms);
+  }
 
-  .icon-wrap {
+  @keyframes icon-in {
+    from {
+      opacity: 0;
+      transform: translateY(12px) scale(0.92);
+    }
+  }
+
+  .cell:focus-visible {
+    outline: none;
+  }
+
+  .cell:focus-visible .tile {
+    outline: 2px solid rgba(255, 255, 255, 0.85);
+    outline-offset: 3px;
+    border-radius: 27%;
+  }
+
+  .tile {
     position: relative;
-    width: 40px;
-    height: 40px;
-    flex-shrink: 0;
-  }
-
-  .icon-wrap :global(.icon-img) {
-    width: 40px;
-    height: 40px;
     display: block;
-    object-fit: contain;
-    filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.55));
+    width: var(--icon);
+    height: var(--icon);
+    flex: none;
+    transition: transform 180ms var(--ease-out);
   }
 
-  .ext-badge {
-    position: absolute;
-    bottom: -2px;
-    right: -2px;
-    width: 14px;
-    height: 14px;
-    pointer-events: none;
+  @media (hover: hover) {
+    .cell:hover .tile {
+      transform: scale(1.06);
+    }
   }
 
-  .count-badge {
-    position: absolute;
-    bottom: -4px;
-    right: -4px;
-    background: #ff3b30;
-    color: white;
-    font-family: 'Lexend', sans-serif;
-    font-size: 9px;
-    font-weight: 700;
-    min-width: 16px;
-    height: 16px;
-    border-radius: 8px;
-    display: flex;
-    align-items: center;
+  .cell:active .tile {
+    transform: scale(0.94);
+    transition-duration: 80ms;
+  }
+
+  .tile :global(.app-icon) {
+    display: block;
+    width: 100%;
+    height: 100%;
+    filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.32));
+  }
+
+  /* Folder: a frosted tile holding small copies of the apps inside it,
+     laid out as a 2×2 grid that fills from the top. */
+  .tile.folder {
+    display: grid;
+    grid-template-columns: repeat(2, 34.5%);
+    grid-auto-rows: 34.5%;
+    gap: 7.5%;
     justify-content: center;
-    padding: 0 4px;
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
-    pointer-events: none;
+    align-content: start;
+    /* Space above the first row, as if the grid had two rows centred. */
+    padding-top: calc((100% - 2 * 34.5% - 7.5%) / 2);
+    border-radius: 27%;
+    background: rgba(214, 226, 246, 0.26);
+    backdrop-filter: blur(16px) saturate(150%);
+    -webkit-backdrop-filter: blur(16px) saturate(150%);
+    box-shadow:
+      inset 0 0 0 1px rgba(255, 255, 255, 0.2),
+      inset 0 1px 0 rgba(255, 255, 255, 0.28),
+      0 4px 10px rgba(0, 0, 0, 0.28);
   }
 
+  .tile.folder :global(.mini) {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  /* Room for two lines, so long names wrap instead of being cut. */
   .label {
-    font-family: 'Lexend', sans-serif;
-    font-size: 10.5px;
-    font-weight: 400;
-    color: white;
-    text-align: center;
-    white-space: pre-line;
-    text-shadow: 0 1px 3px rgba(0, 0, 0, 1), 0 0 8px rgba(0, 0, 0, 0.6);
-    line-height: 1.35;
-    height: calc(10.5px * 1.35 * 2);
+    display: block;
+    max-width: 88px;
+    height: 29px;
     overflow: hidden;
-    width: 72px;
+    font-family: 'Lexend', sans-serif;
+    font-size: 12.5px;
+    font-weight: 400;
+    line-height: 14.5px;
+    text-align: center;
+    text-wrap: balance;
+    text-shadow: 0 0 2px rgba(0, 0, 0, 0.55), 0 1px 6px rgba(0, 0, 0, 0.75);
   }
 </style>

@@ -1,12 +1,21 @@
 import { readFileSync, writeFileSync, readdirSync } from 'fs';
 import { resolve } from 'path';
-import { fail } from '@sveltejs/kit';
+import { error, fail } from '@sveltejs/kit';
 import { uploadToR2, deleteFromR2, r2PublicUrl } from '$lib/server/r2';
+import { dataPath } from '$lib/server/data-dir';
 import type { Actions, PageServerLoad } from './$types';
 
-const ICONS_JSON = resolve('src/lib/data/desktop_icons.json');
-const WALLPAPERS_JSON = resolve('src/lib/data/wallpapers.json');
+const ICONS_JSON = dataPath('desktop_icons.json');
+const WALLPAPERS_JSON = dataPath('wallpapers.json');
 const STATIC_ICONS_DIR = resolve('static/icons');
+
+const ALLOWED_WALLPAPER_TYPES = new Set([
+	'image/jpeg',
+	'image/png',
+	'image/webp',
+	'image/avif',
+]);
+const MAX_WALLPAPER_BYTES = 20 * 1024 * 1024; // 20 MiB
 
 type WallpaperEntry = {
 	id: string;
@@ -18,18 +27,27 @@ type WallpaperEntry = {
 	r2Key: string | null;
 };
 
+function requireAuth(locals: App.Locals) {
+	if (!locals.user) error(401, 'Unauthorized');
+}
+
 export const load: PageServerLoad = () => {
 	const icons = JSON.parse(readFileSync(ICONS_JSON, 'utf-8'));
 	const wallpapers = JSON.parse(readFileSync(WALLPAPERS_JSON, 'utf-8')) as WallpaperEntry[];
-	const availableIcons = readdirSync(STATIC_ICONS_DIR)
-		.filter((f) => f.endsWith('.svg'))
-		.sort();
+	// Top-level icons plus the app icons in static/icons/app (listed as "app/x.svg").
+	const availableIcons = [
+		...readdirSync(STATIC_ICONS_DIR).filter((f) => f.endsWith('.svg')),
+		...readdirSync(resolve(STATIC_ICONS_DIR, 'app'))
+			.filter((f) => f.endsWith('.svg'))
+			.map((f) => `app/${f}`)
+	].sort();
 
 	return { icons, wallpapers, availableIcons };
 };
 
 export const actions: Actions = {
-	saveIcons: async ({ request }) => {
+	saveIcons: async ({ request, locals }) => {
+		requireAuth(locals);
 		const data = await request.formData();
 		const iconsStr = data.get('icons');
 		if (typeof iconsStr !== 'string') return fail(400, { error: 'Missing icons data' });
@@ -46,7 +64,8 @@ export const actions: Actions = {
 		return {};
 	},
 
-	saveWallpapers: async ({ request }) => {
+	saveWallpapers: async ({ request, locals }) => {
+		requireAuth(locals);
 		const data = await request.formData();
 		const wpStr = data.get('wallpapers');
 		if (typeof wpStr !== 'string') return fail(400, { error: 'Missing wallpapers data' });
@@ -63,7 +82,8 @@ export const actions: Actions = {
 		return {};
 	},
 
-	uploadWallpaper: async ({ request }) => {
+	uploadWallpaper: async ({ request, locals }) => {
+		requireAuth(locals);
 		const data = await request.formData();
 		const file = data.get('file');
 		const title = data.get('title');
@@ -71,6 +91,12 @@ export const actions: Actions = {
 		const url = data.get('url');
 
 		if (!(file instanceof File) || !file.size) return fail(400, { error: 'No file provided' });
+		if (file.size > MAX_WALLPAPER_BYTES) {
+			return fail(413, { error: `File too large (max ${MAX_WALLPAPER_BYTES / 1024 / 1024} MiB)` });
+		}
+		if (!ALLOWED_WALLPAPER_TYPES.has(file.type)) {
+			return fail(415, { error: `Unsupported file type: ${file.type}` });
+		}
 		if (typeof title !== 'string' || !title.trim()) return fail(400, { error: 'Title is required' });
 		if (typeof author !== 'string' || !author.trim())
 			return fail(400, { error: 'Author is required' });
@@ -80,7 +106,7 @@ export const actions: Actions = {
 
 		const buffer = Buffer.from(await file.arrayBuffer());
 		try {
-			await uploadToR2(r2Key, buffer, file.type || 'image/jpeg');
+			await uploadToR2(r2Key, buffer, file.type);
 		} catch (e) {
 			console.error('R2 upload error:', e);
 			return fail(500, { error: 'Upload failed. Check R2 configuration.' });
@@ -102,7 +128,8 @@ export const actions: Actions = {
 		return { wallpaper: newEntry };
 	},
 
-	deleteWallpaper: async ({ request }) => {
+	deleteWallpaper: async ({ request, locals }) => {
+		requireAuth(locals);
 		const data = await request.formData();
 		const id = data.get('id');
 		if (typeof id !== 'string') return fail(400, { error: 'Missing id' });

@@ -14,6 +14,7 @@ import {
   noteTag,
 } from '$lib/server/db/schema';
 import { slugify, generateUntitledSlug, computeReadingTime } from '$lib/server/slugify';
+import { FIELD_LIMITS } from '$lib/server/validate';
 
 export const load: PageServerLoad = async ({ params }) => {
   const noteId = Number(params.id);
@@ -116,11 +117,11 @@ export const actions: Actions = {
   autosave: async ({ params, request }) => {
     const noteId = Number(params.id);
     const data = await request.formData();
-    const lang = String(data.get('lang') ?? '');
-    const title = String(data.get('title') ?? 'Untitled Note');
-    const clientSlug = data.get('slug') ? String(data.get('slug')) : null;
-    const content = String(data.get('content') ?? '');
-    const description = data.get('description') ? String(data.get('description')) : null;
+    const lang = String(data.get('lang') ?? '').slice(0, 10);
+    const title = String(data.get('title') ?? 'Untitled Note').slice(0, FIELD_LIMITS.title);
+    const clientSlug = data.get('slug') ? String(data.get('slug')).slice(0, 120) : null;
+    const content = String(data.get('content') ?? '').slice(0, FIELD_LIMITS.body);
+    const description = data.get('description') ? String(data.get('description')).slice(0, FIELD_LIMITS.description) : null;
     const highlighted = data.get('highlighted') === 'true';
 
     if (!lang) return fail(400, { error: 'lang required' });
@@ -201,7 +202,7 @@ export const actions: Actions = {
     const noteId = Number(params.id);
     const data = await request.formData();
     const tagIds = data.getAll('tagIds').map(Number).filter((n) => !isNaN(n) && n > 0);
-    const newTagNames = data.getAll('newTags').map(String).filter((s) => s.trim().length > 0);
+    const newTagNames = data.getAll('newTags').map(String).filter((s) => s.trim().length > 0).slice(0, 50).map((s) => s.slice(0, FIELD_LIMITS.tagName));
 
     const createdTagIds: number[] = [];
     const languages = await db

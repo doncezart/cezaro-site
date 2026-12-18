@@ -55,10 +55,20 @@ function rehypeCollectToc(toc: TocEntry[]) {
 function rehypeDownloadBlock() {
 	return (tree: Root) => {
 		visit(tree, 'element', (node: Element, index, parent) => {
-			if (node.tagName !== 'download' || !parent || index === null) return;
+			if (node.tagName !== 'download' || !parent || index == null) return;
 			const props = node.properties as Record<string, string>;
 			const { url, filename } = props;
 			if (!url || !filename) return;
+
+			// Block javascript:, data:, vbscript:, etc. — only http(s) and same-origin/protocol-relative paths allowed.
+			const trimmed = url.trim();
+			const safe =
+				trimmed.startsWith('/') ||
+				trimmed.startsWith('./') ||
+				trimmed.startsWith('../') ||
+				/^https?:\/\//i.test(trimmed);
+			if (!safe) return;
+
 			const label = props.label || filename;
 
 			const anchor: Element = {

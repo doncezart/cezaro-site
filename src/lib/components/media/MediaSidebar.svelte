@@ -6,110 +6,135 @@
     albums,
     activeSlug = undefined,
     totalItems = 0,
+    isOpen = false,
+    onClose = () => {},
   }: {
     albums: AlbumWithCount[];
     activeSlug?: string;
     totalItems?: number;
+    isOpen?: boolean;
+    onClose?: () => void;
   } = $props();
 </script>
 
-<aside class="media-sidebar">
-  <div class="sidebar-header">
-    <span class="sidebar-title">Media</span>
-  </div>
+<aside class="media-sidebar" class:sidebar--open={isOpen}>
+  <button class="sidebar-close" onclick={onClose} aria-label="Close">
+    <svg viewBox="0 0 20 20" width="14" height="14" aria-hidden="true">
+      <path d="M5.5 5.5l9 9M14.5 5.5l-9 9" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
+    </svg>
+  </button>
 
   <nav class="sidebar-nav" aria-label="Media albums">
-    <a
-      href="/media"
-      class="sidebar-row"
-      class:sidebar-row--active={activeSlug === undefined}
-    >
-      <span class="sidebar-icon">🗂</span>
-      <span class="sidebar-name">All Albums</span>
+    <a href="/media" class="side-row" class:is-active={activeSlug === undefined}>
+      <svg class="glyph" viewBox="0 0 20 20" width="17" height="17" aria-hidden="true">
+        <rect x="3" y="3" width="6" height="6" rx="1.6" fill="none" stroke="currentColor" stroke-width="1.4" />
+        <rect x="11" y="3" width="6" height="6" rx="1.6" fill="none" stroke="currentColor" stroke-width="1.4" />
+        <rect x="3" y="11" width="6" height="6" rx="1.6" fill="none" stroke="currentColor" stroke-width="1.4" />
+        <rect x="11" y="11" width="6" height="6" rx="1.6" fill="none" stroke="currentColor" stroke-width="1.4" />
+      </svg>
+      <span class="name">All albums</span>
+      <span class="side-count">{totalItems}</span>
     </a>
+
+    <div class="side-heading">Albums</div>
 
     {#each albums as album (album.id)}
       <a
-        href="/media/{album.slug}"
-        class="sidebar-row"
-        class:sidebar-row--active={activeSlug === album.slug}
+        href={album.externalUrl ?? `/media/${album.slug}`}
+        class="side-row"
+        class:is-active={!album.externalUrl && activeSlug === album.slug}
+        target={album.externalUrl ? '_blank' : undefined}
+        rel={album.externalUrl ? 'noopener noreferrer' : undefined}
       >
-        <span class="sidebar-icon">📁</span>
-        <span class="sidebar-name">{album.name}</span>
-        {#if album.itemCount > 0}
-          <span class="sidebar-count">{album.itemCount}</span>
+        <svg class="glyph" viewBox="0 0 20 20" width="17" height="17" aria-hidden="true">
+          <rect x="3" y="4.5" width="14" height="11" rx="2.4" fill="currentColor" fill-opacity=".14" stroke="currentColor" stroke-width="1.4" />
+          <path d="m4 14 3.6-3.6a1.2 1.2 0 0 1 1.7 0l1.4 1.4 1.8-1.8a1.2 1.2 0 0 1 1.7 0L16.5 12.3" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" />
+        </svg>
+        <span class="name">{album.name}</span>
+        {#if album.externalUrl}
+          <svg class="external" viewBox="0 0 16 16" width="12" height="12" aria-label="Opens on another site">
+            <path d="M5 11 11 5M6.5 5H11v4.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        {:else if album.itemCount > 0}
+          <span class="side-count">{album.itemCount}</span>
         {/if}
       </a>
     {/each}
   </nav>
-
-  <div class="sidebar-footer">
-    {totalItems} item{totalItems === 1 ? '' : 's'}
-  </div>
 </aside>
 
 <style>
   .media-sidebar {
     display: flex;
     flex-direction: column;
-    width: 240px;
-    min-width: 240px;
-    border-right: 1px solid rgba(0, 0, 0, 0.08);
-    background: rgba(0, 0, 0, 0.03);
     overflow-y: auto;
+    padding: 14px 10px 24px;
+    border-right: 1px solid var(--ui-line);
   }
-  .sidebar-header {
-    padding: 16px 16px 8px;
-    border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+
+  .sidebar-close {
+    display: none;
   }
-  .sidebar-title {
-    font-family: Lexend, sans-serif;
-    font-size: 10px;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
-    color: rgba(0, 0, 0, 0.35);
-  }
+
   .sidebar-nav {
-    flex: 1;
-    padding: 8px 6px;
     display: flex;
     flex-direction: column;
     gap: 1px;
   }
-  .sidebar-row {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    padding: 6px 10px;
-    border-radius: 6px;
-    text-decoration: none;
-    font-family: Lexend, sans-serif;
-    font-size: 13px;
-    color: rgba(0, 0, 0, 0.7);
-    transition: background 0.1s;
+
+  /* The Media app's own violet. */
+  .glyph {
+    flex: none;
+    color: #6c5ce7;
   }
-  .sidebar-row:hover { background: rgba(0, 0, 0, 0.06); }
-  .sidebar-row--active {
-    background: rgba(0, 0, 0, 0.1);
-    color: #000;
-    font-weight: 500;
+
+  .name {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
   }
-  .sidebar-icon { font-size: 14px; flex-shrink: 0; }
-  .sidebar-name { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .sidebar-count {
-    font-size: 11px;
-    color: rgba(0, 0, 0, 0.4);
-    background: rgba(0, 0, 0, 0.07);
-    border-radius: 10px;
-    padding: 1px 6px;
-    flex-shrink: 0;
+
+  .external {
+    flex: none;
+    color: var(--ui-faint);
   }
-  .sidebar-footer {
-    padding: 10px 16px;
-    border-top: 1px solid rgba(0, 0, 0, 0.06);
-    font-family: Lexend, sans-serif;
-    font-size: 11px;
-    color: rgba(0, 0, 0, 0.35);
+
+  @media (max-width: 768px) {
+    .media-sidebar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      z-index: 200;
+      width: min(300px, 86vw);
+      padding-top: 10px;
+      border-right: 0;
+      background: rgba(247, 248, 250, 0.98);
+      box-shadow: 8px 0 40px rgba(0, 0, 0, 0.18);
+      transform: translateX(-100%);
+      transition: transform 260ms var(--ease-out);
+    }
+
+    .sidebar--open {
+      transform: none;
+    }
+
+    .sidebar-close {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      align-self: flex-end;
+      width: 32px;
+      height: 32px;
+      margin-bottom: 6px;
+      padding: 0;
+      border: 0;
+      border-radius: 50%;
+      background: var(--ui-fill);
+      color: var(--ui-muted);
+      cursor: pointer;
+    }
   }
 </style>

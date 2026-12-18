@@ -60,6 +60,8 @@ export const player = {
   get queuePreviewMode() { return queuePreviewMode; },
   get queue() { return queue; },
   get queueIndex() { return queueIndex; },
+  get hasNext() { return queue.length > 0 && queueIndex < queue.length - 1; },
+  get hasPrev() { return queue.length > 0 && queueIndex > 0; },
 
   register(el: HTMLAudioElement): void {
     audioEl = el;
@@ -100,14 +102,26 @@ export const player = {
     loadItem(item);
   },
 
-  /** Play an ordered list of snippets (album preview mode). */
-  playQueue(items: SnippetWithSong[], previewMode: boolean): void {
+  /** Play an ordered list of snippets (album preview mode), optionally from a given position. */
+  playQueue(items: SnippetWithSong[], previewMode: boolean, startIndex = 0): void {
     if (items.length === 0) return;
     queue = items;
-    queueIndex = 0;
+    queueIndex = Math.max(0, Math.min(items.length - 1, startIndex));
     queuePreviewMode = previewMode;
-    const first = items[0];
+    const first = items[queueIndex];
     loadItem(first, previewMode ? resolvePreviewStart(first) : 0);
+  },
+
+  /** Back one in the queue; past the first few seconds, restart the current one instead. */
+  prevInQueue(): void {
+    if (!audioEl) return;
+    if (clipTimeSec > 3 || queueIndex <= 0) {
+      audioEl.currentTime = queuePreviewMode && currentItem ? resolvePreviewStart(currentItem) : 0;
+      return;
+    }
+    queueIndex -= 1;
+    const prev = queue[queueIndex];
+    loadItem(prev, queuePreviewMode ? resolvePreviewStart(prev) : 0);
   },
 
   nextInQueue(): void {

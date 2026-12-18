@@ -146,6 +146,7 @@ export const mediaAlbum = pgTable('media_album', {
 	description: text('description'),
 	coverUrl: text('cover_url'),
 	blurDataUrl: text('blur_data_url'),
+	externalUrl: text('external_url'),
 	position: integer('position').notNull().default(0),
 	createdAt: timestamp('created_at', { withTimezone: true, mode: 'date' }).notNull().defaultNow()
 });

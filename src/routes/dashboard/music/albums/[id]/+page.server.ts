@@ -3,6 +3,7 @@ import { eq, and, asc } from 'drizzle-orm';
 import type { PageServerLoad, Actions } from './$types';
 import { db } from '$lib/server/db';
 import { musicAlbum, musicAlbumSong, song } from '$lib/server/db/schema';
+import { FIELD_LIMITS } from '$lib/server/validate';
 
 export const load: PageServerLoad = async ({ params }) => {
   const id = Number(params.id);
@@ -29,23 +30,24 @@ export const actions: Actions = {
     const data = await request.formData();
     const title = data.get('title')?.toString().trim();
     if (!title) return fail(400, { error: 'Title is required.' });
+    if (title.length > FIELD_LIMITS.title) return fail(400, { error: 'Title too long.' });
 
-    const artist = data.get('artist')?.toString().trim() || null;
+    const artist = (data.get('artist')?.toString().trim() || null);
     const yearRaw = data.get('year')?.toString().trim();
     const year = yearRaw ? Number(yearRaw) : null;
 
     await db.update(musicAlbum).set({
       title,
-      artist,
+      artist: artist ? artist.slice(0, FIELD_LIMITS.shortLabel) : null,
       year,
-      thumbnailUrl: data.get('thumbnail_url')?.toString().trim() || null,
-      blurDataUrl: data.get('blur_data_url')?.toString().trim() || null,
-      spotifyUrl: data.get('spotify_url')?.toString().trim() || null,
-      appleMusicUrl: data.get('apple_music_url')?.toString().trim() || null,
-      youtubeUrl: data.get('youtube_url')?.toString().trim() || null,
-      tidalUrl: data.get('tidal_url')?.toString().trim() || null,
-      soundcloudUrl: data.get('soundcloud_url')?.toString().trim() || null,
-      bandcampUrl: data.get('bandcamp_url')?.toString().trim() || null,
+      thumbnailUrl: data.get('thumbnail_url')?.toString().trim().slice(0, FIELD_LIMITS.url) || null,
+      blurDataUrl: data.get('blur_data_url')?.toString().trim().slice(0, FIELD_LIMITS.url * 4) || null,
+      spotifyUrl: data.get('spotify_url')?.toString().trim().slice(0, FIELD_LIMITS.url) || null,
+      appleMusicUrl: data.get('apple_music_url')?.toString().trim().slice(0, FIELD_LIMITS.url) || null,
+      youtubeUrl: data.get('youtube_url')?.toString().trim().slice(0, FIELD_LIMITS.url) || null,
+      tidalUrl: data.get('tidal_url')?.toString().trim().slice(0, FIELD_LIMITS.url) || null,
+      soundcloudUrl: data.get('soundcloud_url')?.toString().trim().slice(0, FIELD_LIMITS.url) || null,
+      bandcampUrl: data.get('bandcamp_url')?.toString().trim().slice(0, FIELD_LIMITS.url) || null,
     }).where(eq(musicAlbum.id, id));
 
     return { saved: true };

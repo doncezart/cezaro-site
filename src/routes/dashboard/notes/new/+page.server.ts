@@ -1,9 +1,17 @@
-import { redirect } from '@sveltejs/kit';
-import type { PageServerLoad } from './$types';
+import { redirect, fail } from '@sveltejs/kit';
+import type { Actions, PageServerLoad } from './$types';
 import { db } from '$lib/server/db';
 import { note } from '$lib/server/db/schema';
 
-export const load: PageServerLoad = async () => {
-  const [newNote] = await db.insert(note).values({}).returning({ id: note.id });
-  throw redirect(302, `/dashboard/notes/${newNote.id}`);
+export const load: PageServerLoad = async ({ locals }) => {
+	if (!locals.user) redirect(302, '/login');
+	return {};
+};
+
+export const actions: Actions = {
+	default: async ({ locals }) => {
+		if (!locals.user) return fail(401);
+		const [created] = await db.insert(note).values({}).returning({ id: note.id });
+		redirect(303, `/dashboard/notes/${created.id}`);
+	},
 };

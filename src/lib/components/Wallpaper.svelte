@@ -43,7 +43,8 @@
     wp = pickWallpaper();
     const img = new Image();
     img.src = wp.src;
-    img.onload = () => { loaded = true; };
+    // Decoded before it is shown, so the fade-in never stutters on a decode.
+    img.decode().then(() => { loaded = true; }, () => {});
   });
 </script>
 
@@ -74,13 +75,19 @@
     background: #0a0a14;
   }
 
+  /* Start-up: the wallpaper fades in from dark while settling from a slight
+     zoom, like a desktop appearing after you log in. */
   .full {
     opacity: 0;
-    transition: opacity 600ms ease;
+    transform: scale(1.06);
+    transition:
+      opacity 700ms ease-out,
+      transform 1300ms cubic-bezier(0.16, 1, 0.3, 1);
   }
 
   .full.visible {
     opacity: 1;
+    transform: none;
   }
 </style>
 

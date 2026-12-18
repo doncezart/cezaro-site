@@ -1,138 +1,122 @@
 <script lang="ts">
-  import AppWindow from '$lib/components/AppWindow.svelte';
-  import SongCard from '$lib/components/music/SongCard.svelte';
+  /** Music home: the newest release up top, then albums and songs. */
   import AlbumCard from '$lib/components/music/AlbumCard.svelte';
-  import MiniPlayer from '$lib/components/music/MiniPlayer.svelte';
-  import { filterSongs, collectMoodsGenres } from '$lib/music-utils';
+  import SongTable from '$lib/components/music/SongTable.svelte';
+  import FeaturedRelease from '$lib/components/music/FeaturedRelease.svelte';
   import type { PageData } from './$types';
 
   let { data }: { data: PageData } = $props();
 
-  let query = $state('');
-  let selectedArtist = $state('');
-  let selectedMoods = $state<string[]>([]);
-  let selectedGenres = $state<string[]>([]);
-
-  let meta = $derived(collectMoodsGenres(data.songs));
-  let filteredSongs = $derived(
-    filterSongs(data.songs, { query, artist: selectedArtist, moods: selectedMoods, genres: selectedGenres }),
-  );
-
-  function toggleMood(m: string) {
-    selectedMoods = selectedMoods.includes(m) ? selectedMoods.filter((x) => x !== m) : [...selectedMoods, m];
-  }
-  function toggleGenre(g: string) {
-    selectedGenres = selectedGenres.includes(g) ? selectedGenres.filter((x) => x !== g) : [...selectedGenres, g];
-  }
+  const SHOW_SONGS = 8;
 </script>
 
 <svelte:head>
   <title>Music — ceza.ro</title>
-  <meta name="description" content="Cezar Gabriel's personal music library." />
+  <meta name="description" content="Cezar Gabriel's music: albums, songs and previews." />
 </svelte:head>
 
-<AppWindow title="Music" icon="/icons/music.svg" scrollable={false}>
-  <div class="layout">
-    <!-- Filter sidebar -->
-    <aside class="sidebar">
-      <input class="search" type="search" placeholder="Search songs…" bind:value={query} aria-label="Search songs" />
+<div class="home">
+  {#if data.albums.length > 0 || data.songs.length > 0}
+    <FeaturedRelease album={data.albums[0] ?? null} song={data.albums.length ? null : data.songs[0]} />
+  {/if}
 
-      {#if meta.artists.length > 1}
-        <div class="filter-group">
-          <span class="filter-label">Artist</span>
-          <select class="select-input" bind:value={selectedArtist} aria-label="Filter by artist">
-            <option value="">All artists</option>
-            {#each meta.artists as artist (artist)}
-              <option value={artist}>{artist}</option>
-            {/each}
-          </select>
-        </div>
-      {/if}
+  {#if data.albums.length > 0}
+    <section>
+      <header class="sec-head">
+        <h2>Albums</h2>
+        {#if data.albums.length > 4}<a href="/music/albums">See all</a>{/if}
+      </header>
+      <div class="shelf">
+        {#each data.albums as album (album.id)}
+          <div class="shelf-item"><AlbumCard {album} /></div>
+        {/each}
+      </div>
+    </section>
+  {/if}
 
-      {#if meta.moods.length > 0}
-        <div class="filter-group">
-          <span class="filter-label">Mood</span>
-          <div class="chips">
-            {#each meta.moods as mood (mood)}
-              <button class="chip" class:chip--on={selectedMoods.includes(mood)} onclick={() => toggleMood(mood)}>{mood}</button>
-            {/each}
-          </div>
-        </div>
-      {/if}
-
-      {#if meta.genres.length > 0}
-        <div class="filter-group">
-          <span class="filter-label">Genre</span>
-          <div class="chips">
-            {#each meta.genres as genre (genre)}
-              <button class="chip" class:chip--on={selectedGenres.includes(genre)} onclick={() => toggleGenre(genre)}>{genre}</button>
-            {/each}
-          </div>
-        </div>
-      {/if}
-    </aside>
-
-    <!-- Main column -->
-    <div class="main-col">
-      <main class="scroll-area">
-        {#if data.albums.length > 0}
-          <section class="section">
-            <h2 class="section-title">Albums</h2>
-            <div class="album-grid">
-              {#each data.albums as album (album.id)}
-                <AlbumCard {album} />
-              {/each}
-            </div>
-          </section>
-        {/if}
-
-        <section class="section">
-          <h2 class="section-title">Songs</h2>
-          {#if filteredSongs.length === 0}
-            <p class="empty">{data.songs.length === 0 ? 'No songs yet.' : 'No songs match the current filters.'}</p>
-          {:else}
-            <div class="song-grid">
-              {#each filteredSongs as song (song.id)}
-                <SongCard {song} />
-              {/each}
-            </div>
-          {/if}
-        </section>
-      </main>
-      <MiniPlayer />
-    </div>
-  </div>
-</AppWindow>
+  <section>
+    <header class="sec-head">
+      <h2>Songs</h2>
+      {#if data.songs.length > SHOW_SONGS}<a href="/music/songs">See all {data.songs.length}</a>{/if}
+    </header>
+    {#if data.songs.length}
+      <SongTable songs={data.songs.slice(0, SHOW_SONGS)} />
+    {:else}
+      <p class="empty">No songs yet.</p>
+    {/if}
+  </section>
+</div>
 
 <style>
-  .layout { display:grid; grid-template-columns:220px 1fr; height:100%; overflow:hidden; background:rgba(255,255,255,0.65); }
-
-  .sidebar { padding:16px 12px; overflow-y:auto; border-right:1px solid rgba(0,0,0,0.08); display:flex; flex-direction:column; gap:18px; }
-  .search { width:100%; padding:7px 10px; border:1px solid rgba(0,0,0,0.12); border-radius:8px; font-family:'Lexend',sans-serif; font-size:13px; background:rgba(255,255,255,0.8); outline:none; box-sizing:border-box; }
-  .search:focus { border-color:rgba(0,0,0,0.3); }
-
-  .filter-group { display:flex; flex-direction:column; gap:7px; }
-  .filter-label { font-family:'Lexend',sans-serif; font-size:11px; font-weight:500; text-transform:uppercase; letter-spacing:.05em; color:rgba(0,0,0,0.4); }
-  .select-input { padding:5px 8px; border:1px solid rgba(0,0,0,0.12); border-radius:7px; font-family:'Lexend',sans-serif; font-size:12px; background:white; }
-  .chips { display:flex; flex-wrap:wrap; gap:5px; }
-  .chip { font-family:'Lexend',sans-serif; font-size:11px; padding:3px 9px; border-radius:100px; border:1px solid rgba(0,0,0,0.12); background:rgba(255,255,255,0.7); cursor:pointer; color:rgba(0,0,0,0.6); transition:background 100ms; }
-  .chip:hover { background:rgba(0,0,0,0.06); }
-  .chip--on { background:#1a1a1a; color:white; border-color:#1a1a1a; }
-
-  .main-col { display:flex; flex-direction:column; overflow:hidden; }
-  .scroll-area { flex:1; overflow-y:auto; padding:16px; display:flex; flex-direction:column; gap:28px; }
-
-  .section-title { font-family:'Lexend',sans-serif; font-size:13px; font-weight:500; color:rgba(0,0,0,0.5); text-transform:uppercase; letter-spacing:.06em; margin:0 0 12px; }
-  .album-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; }
-  .song-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; }
-  .empty { font-family:'Lexend',sans-serif; font-size:13px; color:rgba(0,0,0,0.4); }
-
-  @media (max-width:900px) {
-    .layout { grid-template-columns:1fr; }
-    .sidebar { border-right:none; border-bottom:1px solid rgba(0,0,0,0.08); flex-direction:row; flex-wrap:wrap; overflow-y:visible; gap:12px; }
-    .album-grid, .song-grid { grid-template-columns:repeat(2,1fr); }
+  .home {
+    display: flex;
+    flex-direction: column;
+    gap: 34px;
+    padding: 24px 28px 36px;
+    font-family: 'Lexend', sans-serif;
   }
-  @media (max-width:540px) {
-    .album-grid, .song-grid { grid-template-columns:1fr; }
+
+  .sec-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    margin-bottom: 12px;
+    padding: 0 2px;
+  }
+
+  h2 {
+    font-family: var(--ui-heading);
+    font-size: 21px;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    color: var(--ui-ink);
+  }
+
+  .sec-head a {
+    font-size: 13.5px;
+    color: #d01a36;
+    text-decoration: none;
+  }
+
+  .sec-head a:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  /* One row of albums that scrolls sideways and snaps to each cover. */
+  .shelf {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 176px;
+    gap: 18px;
+    overflow-x: auto;
+    margin: 0 -28px;
+    padding: 4px 28px 10px;
+    scroll-snap-type: x mandatory;
+    scroll-padding: 0 28px;
+    scrollbar-width: none;
+  }
+
+  .shelf-item {
+    scroll-snap-align: start;
+  }
+
+  .empty {
+    font-size: 14px;
+    color: var(--ui-faint);
+  }
+
+  @media (max-width: 768px) {
+    .home {
+      gap: 28px;
+      padding: 14px 16px 24px;
+    }
+
+    .shelf {
+      grid-auto-columns: 150px;
+      margin: 0 -16px;
+      padding: 4px 16px 10px;
+      scroll-padding: 0 16px;
+    }
   }
 </style>

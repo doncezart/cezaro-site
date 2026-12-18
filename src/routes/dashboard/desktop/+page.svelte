@@ -21,15 +21,32 @@
 	);
 
 	// ── Types ────────────────────────────────────────────────────────────────
-	type FolderChild = { icon: string; title: string; subtitle?: string; url: string };
+	// Folder children have two shapes:
+	//   list-folder → { icon, title, subtitle?, url }
+	//   grid-folder → { id, type:'simple', icon, label, target, external? }
+	type ListFolderChild = { icon: string; title: string; subtitle?: string; url: string };
+
+	type GridFolderChild = {
+		id: string;
+		type: 'simple';
+		icon: string;
+		label: string;
+		target: string;
+		external?: boolean;
+		description?: string;
+	};
+
+	type FolderChild = ListFolderChild | GridFolderChild;
 
 	type EditableIcon = {
 		id: string;
-		type: 'simple' | 'list-folder';
+		type: 'simple' | 'list-folder' | 'grid-folder';
 		icon: string;
 		label: string;
 		target?: string;
 		external?: boolean;
+		description?: string;
+		side?: 'left' | 'right';
 		children?: FolderChild[];
 	};
 
@@ -54,6 +71,10 @@
 	let iconsSaved = $state(false);
 	let iconsError = $state('');
 
+	// Narrowed child lists for the editor — children hold two different shapes.
+	const listChildren = $derived((editIcon?.children ?? []) as ListFolderChild[]);
+	const gridChildren = $derived((editIcon?.children ?? []) as GridFolderChild[]);
+
 	function openAdd() {
 		editIsNew = true;
 		iconSource = 'svg';
@@ -64,7 +85,8 @@
 			icon: '/icons/star-true.svg',
 			label: '',
 			target: '/',
-			external: false
+			external: false,
+			side: 'left'
 		};
 	}
 
@@ -72,6 +94,7 @@
 		editIsNew = false;
 		fabSearch = '';
 		const snap = $state.snapshot(icons[idx]) as EditableIcon;
+		snap.side ??= 'left';
 		iconSource = snap.icon.startsWith('/') ? 'svg' : 'fab';
 		editIcon = snap;
 	}
@@ -112,11 +135,25 @@
 	}
 
 	function addChild() {
-		if (!editIcon || editIcon.type !== 'list-folder') return;
-		editIcon.children = [
-			...(editIcon.children ?? []),
-			{ icon: '/icons/star-true.svg', title: '', url: '' }
-		];
+		if (!editIcon || editIcon.type === 'simple') return;
+		if (editIcon.type === 'grid-folder') {
+			editIcon.children = [
+				...(editIcon.children ?? []),
+				{
+					id: crypto.randomUUID().slice(0, 8),
+					type: 'simple',
+					icon: '/icons/star-true.svg',
+					label: '',
+					target: '',
+					external: true
+				} satisfies GridFolderChild
+			];
+		} else {
+			editIcon.children = [
+				...(editIcon.children ?? []),
+				{ icon: '/icons/star-true.svg', title: '', url: '' } satisfies ListFolderChild
+			];
+		}
 	}
 
 	function removeChild(ci: number) {
@@ -124,7 +161,7 @@
 		editIcon.children = editIcon.children.filter((_, j) => j !== ci);
 	}
 
-	function onTypeChange(t: 'simple' | 'list-folder') {
+	function onTypeChange(t: 'simple' | 'list-folder' | 'grid-folder') {
 		if (!editIcon) return;
 		editIcon.type = t;
 		if (t === 'simple') {
@@ -216,6 +253,7 @@
 					<img class="icon-thumb" src={icon.icon} alt="" aria-hidden="true" />
 					<span class="icon-label">{icon.label || '(no label)'}</span>
 					<div class="badges">
+						<span class="badge">{icon.side ?? 'left'}</span>
 						<span class="badge type-{icon.type}">{icon.type}</span>
 						{#if icon.type === 'simple' && icon.external}
 							<span class="badge ext">ext</span>
@@ -251,10 +289,13 @@
 					<select
 						value={editIcon.type}
 						onchange={(e) =>
-							onTypeChange((e.target as HTMLSelectElement).value as 'simple' | 'list-folder')}
+							onTypeChange(
+								(e.target as HTMLSelectElement).value as 'simple' | 'list-folder' | 'grid-folder'
+							)}
 					>
 						<option value="simple">Simple (link)</option>
 						<option value="list-folder">List Folder</option>
+						<option value="grid-folder">Grid Folder (icon grid)</option>
 					</select>
 				</label>
 
@@ -333,6 +374,14 @@
 					<input type="text" bind:value={editIcon.label} placeholder="Display name" />
 				</label>
 
+				<label class="field">
+					<span class="field-label">Side of the desktop</span>
+					<select bind:value={editIcon.side}>
+						<option value="left">Left (socials)</option>
+						<option value="right">Right (tools and projects)</option>
+					</select>
+				</label>
+
 				{#if editIcon.type === 'simple'}
 					<label class="field">
 						<span class="field-label">Link</span>
@@ -346,6 +395,10 @@
 						<input type="checkbox" bind:checked={editIcon.external} />
 						<span class="field-label">External link (opens in new tab)</span>
 					</label>
+					<label class="field">
+						<span class="field-label">Description (shown on hover)</span>
+						<input type="text" bind:value={editIcon.description} placeholder="What it is, in a few words" />
+					</label>
 				{:else}
 					<div class="children-section">
 						<div class="children-header">
@@ -354,26 +407,55 @@
 								>+ Add</button
 							>
 						</div>
-						{#each editIcon.children ?? [] as child, ci}
-							<div class="child-row">
-								<input
-									type="text"
-									bind:value={child.icon}
-									placeholder="fa-brands:discord or /icons/x.svg"
-									class="child-icon-inp"
-									title="Iconify name (fa-brands:discord) or /icons/x.svg path"
-								/>
-								<input type="text" bind:value={child.title} placeholder="Title" />
-								<input type="text" bind:value={child.subtitle} placeholder="Subtitle" />
-								<input type="text" bind:value={child.url} placeholder="URL" />
-								<button
-									type="button"
-									class="btn-ghost danger small"
-									onclick={() => removeChild(ci)}
-									aria-label="Remove child">✕</button
-								>
-							</div>
-						{/each}
+
+						{#if editIcon.type === 'grid-folder'}
+							{#each gridChildren as child, ci}
+								<div class="child-row">
+									<input
+										type="text"
+										bind:value={child.icon}
+										placeholder="fa-brands:discord or /icons/x.svg"
+										class="child-icon-inp"
+										title="Iconify name (fa-brands:discord) or /icons/x.svg path"
+									/>
+									<input type="text" bind:value={child.label} placeholder="Label" />
+									<input type="text" bind:value={child.description} placeholder="Description" />
+									<input type="text" bind:value={child.target} placeholder="URL" />
+									<label class="child-ext">
+										<input type="checkbox" bind:checked={child.external} />
+										<span>ext</span>
+									</label>
+									<button
+										type="button"
+										class="btn-ghost danger small"
+										onclick={() => removeChild(ci)}
+										aria-label="Remove child">✕</button
+									>
+								</div>
+							{/each}
+						{:else}
+							{#each listChildren as child, ci}
+								<div class="child-row">
+									<input
+										type="text"
+										bind:value={child.icon}
+										placeholder="fa-brands:discord or /icons/x.svg"
+										class="child-icon-inp"
+										title="Iconify name (fa-brands:discord) or /icons/x.svg path"
+									/>
+									<input type="text" bind:value={child.title} placeholder="Title" />
+									<input type="text" bind:value={child.subtitle} placeholder="Subtitle" />
+									<input type="text" bind:value={child.url} placeholder="URL" />
+									<button
+										type="button"
+										class="btn-ghost danger small"
+										onclick={() => removeChild(ci)}
+										aria-label="Remove child">✕</button
+									>
+								</div>
+							{/each}
+						{/if}
+
 						{#if (editIcon.children ?? []).length === 0}
 							<p class="empty-hint">No children yet. Add one above.</p>
 						{/if}
@@ -732,6 +814,11 @@
 		color: rgb(80, 0, 180);
 	}
 
+	.badge.type-grid-folder {
+		background: rgba(0, 150, 130, 0.1);
+		color: rgb(0, 120, 105);
+	}
+
 	.badge.ext {
 		background: rgba(0, 140, 70, 0.08);
 		color: rgb(0, 110, 50);
@@ -895,6 +982,17 @@
 		background: #fafafa;
 		outline: none;
 		min-width: 160px;
+	}
+
+	.child-ext {
+		display: flex;
+		align-items: center;
+		gap: 4px;
+		flex-shrink: 0;
+		font-family: 'Lexend', sans-serif;
+		font-size: 11px;
+		color: rgba(0, 0, 0, 0.5);
+		cursor: pointer;
 	}
 
 	/* ── Icon picker ── */

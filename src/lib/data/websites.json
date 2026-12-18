@@ -1,0 +1,38 @@
+[
+  {
+    "id": "doncezart",
+    "name": "DONCEZART",
+    "url": "https://doncez.art",
+    "description": "Editing, creative direction and content strategy",
+    "theme": "doncezart"
+  },
+  {
+    "id": "designerultau",
+    "name": "DesignerulTau",
+    "url": "https://designerultau.ro",
+    "description": "Websites, graphic design and video editing",
+    "theme": "designerultau",
+    "hidden": true
+  },
+  {
+    "id": "pandami",
+    "name": "Pandami",
+    "url": "https://pandami.net",
+    "description": "Tools for YouTube creators and their teams",
+    "theme": "pandami"
+  },
+  {
+    "id": "cameretrafic",
+    "name": "CamereTrafic",
+    "url": "https://cameretrafic.ro",
+    "description": "Interactive map of traffic cameras in Romania",
+    "theme": "cameretrafic"
+  },
+  {
+    "id": "umami",
+    "name": "Umami",
+    "url": "https://umami.is",
+    "description": "Community manager for open-source web analytics",
+    "theme": "umami"
+  }
+]

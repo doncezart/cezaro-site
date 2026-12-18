@@ -1,9 +1,14 @@
 import { db } from '$lib/server/db';
 import { mediaAlbum, mediaItem, mediaItemImage, mediaTag, mediaItemTag } from '$lib/server/db/schema';
-import { asc } from 'drizzle-orm';
+import { asc, sql } from 'drizzle-orm';
 import { fail, redirect } from '@sveltejs/kit';
 import { generateImageThumbnailAsync } from '$lib/server/media-upload';
 import { generateVideoPreviewAsync } from '$lib/server/media-preview';
+import { FIELD_LIMITS } from '$lib/server/validate';
+
+function cap(value: string | null, max: number): string | null {
+	return value && value.length > max ? value.slice(0, max) : value;
+}
 
 export const load = async () => {
 	const [albums, tags] = await Promise.all([
@@ -25,24 +30,25 @@ function extractYoutubeId(input: string): string | null {
 }
 
 export const actions = {
-	default: async ({ request }: { request: Request }) => {
+	create: async ({ request }: { request: Request }) => {
 		const data = await request.formData();
 
 		const title = data.get('title')?.toString().trim();
 		if (!title) return fail(400, { error: 'Title is required.' });
+		if (title.length > FIELD_LIMITS.title) return fail(400, { error: `Title too long (max ${FIELD_LIMITS.title}).` });
 
-		const description = data.get('description')?.toString().trim() || null;
-		const notes = data.get('notes')?.toString().trim() || null;
+		const description = cap(data.get('description')?.toString().trim() || null, FIELD_LIMITS.description);
+		const notes = cap(data.get('notes')?.toString().trim() || null, FIELD_LIMITS.notes);
 		const albumId = data.get('album_id') ? Number(data.get('album_id')) : null;
-		const creatorName = data.get('creator_name')?.toString().trim() || null;
-		const creatorUrl = data.get('creator_url')?.toString().trim() || null;
-		const sourceUrl = data.get('source_url')?.toString().trim() || null;
-		const visible = data.get('visible') !== 'false';
+		const creatorName = cap(data.get('creator_name')?.toString().trim() || null, FIELD_LIMITS.shortLabel);
+		const creatorUrl = cap(data.get('creator_url')?.toString().trim() || null, FIELD_LIMITS.url);
+		const sourceUrl = cap(data.get('source_url')?.toString().trim() || null, FIELD_LIMITS.url);
+		const visible = data.get('visible') === 'true';
 		const tagIds = data.getAll('tags').map(Number).filter(Boolean);
 
 		const youtubeInput = data.get('youtube_input')?.toString().trim() || null;
 		const mediaTypeField = data.get('media_type')?.toString() || 'image';
-		const mediaUrl = data.get('media_url')?.toString().trim() || null;
+		const mediaUrl = cap(data.get('media_url')?.toString().trim() || null, FIELD_LIMITS.url);
 		const slideUrlsRaw = data.getAll('slide_urls');
 		const slideUrls = slideUrlsRaw.map((s) => s.toString()).filter(Boolean);
 
@@ -108,5 +114,32 @@ export const actions = {
 		}
 
 		redirect(302, '/dashboard/media');
+	},
+
+	createAlbum: async ({ request }: { request: Request }) => {
+		const data = await request.formData();
+		const name = data.get('album_name')?.toString().trim();
+		if (!name) return fail(400, { albumError: 'Name required.' });
+		if (name.length > FIELD_LIMITS.shortLabel) return fail(400, { albumError: 'Name too long.' });
+		const slug = name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
+		const [{ maxPos }] = await db
+			.select({ maxPos: sql<number>`coalesce(max(position), -1)` })
+			.from(mediaAlbum);
+		const [newAlbum] = await db
+			.insert(mediaAlbum)
+			.values({ name, slug, position: Number(maxPos) + 1 })
+			.returning();
+		return { newAlbum };
+	},
+
+	createTag: async ({ request }: { request: Request }) => {
+		const data = await request.formData();
+		const name = data.get('tag_name')?.toString().trim();
+		if (!name) return fail(400, { tagError: 'Name required.' });
+		if (name.length > FIELD_LIMITS.tagName) return fail(400, { tagError: 'Name too long.' });
+		const slug = name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
+		const rows = await db.insert(mediaTag).values({ name, slug }).onConflictDoNothing().returning();
+		const newTag = rows[0] ?? null;
+		return { newTag };
 	},
 };

@@ -13,7 +13,7 @@ import {
 import { eq, asc, desc, inArray, and, count } from 'drizzle-orm';
 import { error } from '@sveltejs/kit';
 
-export type AlbumWithCount = MediaAlbum & { itemCount: number };
+export type AlbumWithCount = MediaAlbum & { itemCount: number; coverUrl: string | null };
 
 export type MediaItemFull = MediaItem & {
 	images: string[];           // carousel slide URLs (ordered)
@@ -38,7 +38,21 @@ export async function loadAlbums(): Promise<AlbumWithCount[]> {
 
 	const countMap = new Map(counts.map((c) => [c.albumId, Number(c.n)]));
 
-	return albums.map((a) => ({ ...a, itemCount: countMap.get(a.id) ?? 0 }));
+	// Grab the first visible item's thumbnail per album for the folder cover
+	const covers = await db
+		.select({ albumId: mediaItem.albumId, thumbnailUrl: mediaItem.thumbnailUrl, mediaUrl: mediaItem.mediaUrl })
+		.from(mediaItem)
+		.where(and(inArray(mediaItem.albumId, albumIds), eq(mediaItem.visible, true)))
+		.orderBy(asc(mediaItem.albumId), desc(mediaItem.createdAt));
+
+	const coverMap = new Map<number, string | null>();
+	for (const row of covers) {
+		if (row.albumId !== null && !coverMap.has(row.albumId)) {
+			coverMap.set(row.albumId, row.thumbnailUrl ?? row.mediaUrl ?? null);
+		}
+	}
+
+	return albums.map((a) => ({ ...a, itemCount: countMap.get(a.id) ?? 0, coverUrl: coverMap.get(a.id) ?? null }));
 }
 
 /** Single album by slug. Throws 404 if not found. */

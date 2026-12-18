@@ -1,45 +1,29 @@
 // src/lib/server/media-preview.ts
 /**
  * Server-side preview MP4 generation for media video items.
- *
- * Ported from doncezart/src/lib/server/generatePreview.js.
  * Generates a 5-second, 720p (long edge), muted, H.264 MP4 with faststart.
- * Uploads to R2, writes the URL back to the media_item DB row.
- *
- * Designed for fire-and-forget invocation from form actions:
- *   generateVideoPreviewAsync(itemId, videoUrl).catch(console.error);
  */
-import { execFileSync } from 'node:child_process';
-import { mkdtempSync, rmSync, readFileSync } from 'node:fs';
+import { execFile } from 'node:child_process';
+import { promisify } from 'node:util';
+import { mkdtemp, rm, readFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { S3Client, PutObjectCommand } from '@aws-sdk/client-s3';
+import { PutObjectCommand } from '@aws-sdk/client-s3';
 import { env } from '$env/dynamic/private';
 import { db } from '$lib/server/db';
 import { mediaItem } from '$lib/server/db/schema';
 import { eq } from 'drizzle-orm';
+import { s3, assertTrustedMediaUrl } from '$lib/server/r2';
 
-function makeS3(): S3Client {
-	return new S3Client({
-		region: 'auto',
-		endpoint: env.R2_ENDPOINT,
-		credentials: {
-			accessKeyId: env.R2_ACCESS_KEY_ID,
-			secretAccessKey: env.R2_SECRET_ACCESS_KEY,
-		},
-	});
-}
+const execFileAsync = promisify(execFile);
+const FFMPEG_TIMEOUT_MS = 120_000;
 
-/**
- * Generates a 5s, 720p, muted H.264 preview MP4 from the first 5 seconds
- * of the source video. Uses long-edge=720 so both landscape and portrait
- * videos are handled correctly.
- */
-function buildPreviewMp4(videoUrl: string): Buffer {
-	const tmpDir = mkdtempSync(join(tmpdir(), 'media-prev-'));
+async function buildPreviewMp4(videoUrl: string): Promise<Buffer> {
+	assertTrustedMediaUrl(videoUrl);
+	const tmpDir = await mkdtemp(join(tmpdir(), 'media-prev-'));
 	try {
 		const output = join(tmpDir, 'preview.mp4');
-		execFileSync(
+		await execFileAsync(
 			'ffmpeg',
 			[
 				'-y',
@@ -54,27 +38,19 @@ function buildPreviewMp4(videoUrl: string): Buffer {
 				'-pix_fmt', 'yuv420p',
 				output,
 			],
-			{ stdio: 'pipe' },
+			{ timeout: FFMPEG_TIMEOUT_MS, maxBuffer: 16 * 1024 * 1024 },
 		);
-		return readFileSync(output);
+		return await readFile(output);
 	} finally {
-		rmSync(tmpDir, { recursive: true, force: true });
+		await rm(tmpDir, { recursive: true, force: true });
 	}
 }
 
-/**
- * Generate a hover-preview MP4 for a video media item and persist it.
- * Safe to call without awaiting — all errors are surfaced only in logs.
- *
- * @param itemId   - DB id of the media_item row
- * @param videoUrl - Public CDN URL of the video
- */
 export async function generateVideoPreviewAsync(itemId: number, videoUrl: string): Promise<void> {
-	const buf = buildPreviewMp4(videoUrl);
+	const buf = await buildPreviewMp4(videoUrl);
 	const key = `media/previews/${itemId}.mp4`;
 
-	const s3 = makeS3();
-	await s3.send(
+	await s3().send(
 		new PutObjectCommand({
 			Bucket: env.R2_BUCKET_NAME,
 			Key: key,

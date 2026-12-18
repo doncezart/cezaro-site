@@ -1,39 +1,50 @@
 <script module lang="ts">
-  // Set to true by onNavigate when going app→app so the incoming mount
-  // skips the slide-in animation and appears at full opacity instantly.
+  // Without view transitions: set by onNavigate when going app→app so the
+  // incoming window appears at once, with no wallpaper flash in between.
   let skipNextAnimation = false;
 </script>
 
 <script lang="ts">
   import { goto, onNavigate } from '$app/navigation';
   import type { Snippet } from 'svelte';
+  import { transitionRunning } from '$lib/transitions';
 
   let {
     title,
     icon,
     accentColor,
     scrollable = true,
+    onMenuClick,
     children
   }: {
     title: string;
     icon?: string;
     accentColor?: string;
     scrollable?: boolean;
+    onMenuClick?: () => void;
     children: Snippet;
   } = $props();
 
   let isClosing = $state(false);
 
-  // Read flag set by the previous AppWindow's onNavigate, then reset it.
-  const noAnimate = skipNextAnimation;
+  // Opening, closing and switching are normally view transitions (see
+  // $lib/transitions), which animate this window from the outside; then it
+  // must not also play its own entrance. Its own animations are the fallback.
+  const noAnimate = skipNextAnimation || transitionRunning();
   skipNextAnimation = false;
 
   onNavigate((nav) => {
+    if (typeof document.startViewTransition === 'function') return;
+
     const from = nav.from?.url.pathname ?? '/';
     const to   = nav.to?.url.pathname   ?? '/';
 
     // Same URL — do nothing (prevents disappear-without-close bug)
     if (from === to) return;
+
+    // Moving inside the same app (e.g. note to note): the window stays.
+    const appOf = (path: string) => path.split('/')[1] ?? '';
+    if (appOf(from) !== '' && appOf(from) === appOf(to)) return;
 
     // Going home — play close animation then allow navigation
     if (to === '/') {
@@ -54,55 +65,78 @@
 </script>
 
 <div class="window" class:closing={isClosing} class:no-animate={noAnimate} aria-modal="true" role="dialog" aria-label={title}>
-  <!-- Minimal top bar -->
   <header class="titlebar" style={accentColor ? `--accent: ${accentColor}` : ''}>
+    {#if onMenuClick}
+      <button class="titlebar-btn menu" onclick={onMenuClick} aria-label="Open menu">
+        <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true">
+          <path d="M3.5 6h13M3.5 10h13M3.5 14h13" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+        </svg>
+      </button>
+    {/if}
     {#if icon}
-      <img src={icon} alt="" class="titlebar-icon" width="18" height="18" aria-hidden="true" />
+      <img src={icon} alt="" class="titlebar-icon" width="24" height="24" aria-hidden="true" />
     {/if}
     <span class="titlebar-title">{title}</span>
-    <button class="close-btn" onclick={close} aria-label="Close {title}">✕</button>
+    <button class="titlebar-btn close" onclick={close} aria-label="Close {title}">
+      <svg viewBox="0 0 20 20" width="14" height="14" aria-hidden="true">
+        <path d="M5.5 5.5l9 9M14.5 5.5l-9 9" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
+      </svg>
+    </button>
   </header>
 
-  <!-- Scrollable content — extends behind taskbar -->
   <div class="body" class:no-scroll={!scrollable}>
     {@render children()}
   </div>
 </div>
 
 <style>
+  /* On desktop: a window floating over the wallpaper, a gap from the screen
+     edges, ending just above the dock. On phones: the whole screen, with the
+     dock floating over the bottom of it. The box comes from the --window-*
+     tokens. */
   .window {
     position: fixed;
-    inset: 0;
+    top: var(--window-gap);
+    left: var(--window-gap);
+    right: var(--window-gap);
+    bottom: var(--window-bottom);
     z-index: var(--z-content);
 
     display: flex;
     flex-direction: column;
+    overflow: hidden;
+    border-radius: var(--window-corner);
 
-    /* 5% transparent — wallpaper barely peeks through */
-    background: rgba(255, 255, 255, 0.95);
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
+    background: var(--window-surface);
+    backdrop-filter: blur(var(--window-surface-blur)) saturate(170%);
+    -webkit-backdrop-filter: blur(var(--window-surface-blur)) saturate(170%);
+    box-shadow:
+      inset 0 0 0 1px rgba(255, 255, 255, 0.55),
+      0 0 0 1px rgba(0, 0, 0, 0.18),
+      0 28px 80px rgba(0, 0, 0, 0.45);
+    color: #12151c;
 
-    animation: window-in 380ms var(--spring) both;
+    transform-origin: 50% 70%;
+    animation: window-in 360ms var(--ease-out) both;
+    /* Morphs with the icon it was opened from (see /css/transitions.css). */
+    view-transition-name: app-window;
   }
 
   .window.closing {
-    animation: window-out 200ms var(--ease-out) both;
+    animation: window-out 200ms cubic-bezier(0.4, 0, 1, 1) both;
   }
 
-  /* Skip slide-in when arriving from another app page — appear instantly */
+  /* Arriving from another app, or under the launch rectangle: already open. */
   .window.no-animate {
     animation: none;
   }
 
   @keyframes window-in {
-    from { transform: translateY(48px); opacity: 0; }
-    to   { transform: translateY(0);    opacity: 1; }
+    from { transform: scale(0.96) translateY(12px); opacity: 0; }
   }
 
   @keyframes window-out {
-    from { transform: translateY(0);    opacity: 1; }
-    to   { transform: translateY(48px); opacity: 0; }
+    to { transform: scale(0.96) translateY(12px); opacity: 0; }
   }
 
   /* ── Title bar ────────────────────────────────────────────────────── */
@@ -112,68 +146,108 @@
     display: flex;
     align-items: center;
     gap: 10px;
-    height: var(--window-titlebar-height);
-    padding: 0 20px;
+    height: 52px;
+    padding: 0 12px 0 16px;
     flex-shrink: 0;
-    background: none;
-    border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+    border-bottom: 1px solid rgba(15, 20, 30, 0.07);
   }
 
   .titlebar-icon {
-    opacity: 0.75;
+    display: block;
+    flex: none;
   }
 
   .titlebar-title {
-    font-family: 'Lexend', sans-serif;
-    font-size: 15px;
-    font-weight: 500;
-    color: rgba(0, 0, 0, 0.75);
     flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-family: 'Lexend', sans-serif;
+    font-size: 14.5px;
+    font-weight: 500;
+    color: #12151c;
   }
 
-  .close-btn {
-    background: rgba(0, 0, 0, 0.06);
-    border: 1px solid rgba(0, 0, 0, 0.12);
-    width: 30px;
-    height: 30px;
-    border-radius: 50%;
-    color: rgba(0, 0, 0, 0.55);
-    font-size: 12px;
-    line-height: 1;
-    cursor: pointer;
-    transition: background 150ms ease, color 150ms ease;
+  .titlebar-btn {
     display: flex;
     align-items: center;
     justify-content: center;
+    flex: none;
+    width: 32px;
+    height: 32px;
     padding: 0;
-    flex-shrink: 0;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: rgba(18, 21, 28, 0.62);
+    cursor: pointer;
+    transition: background 150ms ease, color 150ms ease;
   }
 
-  .close-btn:hover {
-    background: rgba(0, 0, 0, 0.12);
-    color: rgba(0, 0, 0, 0.8);
+  .titlebar-btn:hover {
+    background: rgba(18, 21, 28, 0.07);
+    color: #12151c;
+  }
+
+  .titlebar-btn:focus-visible {
+    outline: 2px solid #2563eb;
+    outline-offset: 1px;
+  }
+
+  .close {
+    background: rgba(18, 21, 28, 0.06);
+  }
+
+  .menu {
+    display: none;
+    margin-left: -6px;
   }
 
   /* ── Content body ─────────────────────────────────────────────────── */
   .body {
     flex: 1;
-    overflow-y: scroll;
+    min-height: 0;
+    overflow-y: auto;
     overflow-x: hidden;
     scrollbar-gutter: stable;
-    padding-bottom: calc(var(--taskbar-height) + var(--taskbar-margin) * 2 + 64px);
+    padding-bottom: 40px;
   }
 
-  .body::-webkit-scrollbar { width: 6px; }
-  .body::-webkit-scrollbar-track { background: transparent; }
-  .body::-webkit-scrollbar-thumb {
-    background: rgba(0, 0, 0, 0.18);
-    border-radius: 3px;
-  }
-  .body::-webkit-scrollbar-thumb:hover { background: rgba(0, 0, 0, 0.32); }
-  .body { scrollbar-width: thin; scrollbar-color: rgba(0,0,0,0.18) transparent; }
+  .body { scrollbar-width: thin; scrollbar-color: rgba(0, 0, 0, 0.2) transparent; }
 
   .body.no-scroll {
     overflow: hidden;
     padding-bottom: 0;
+  }
+
+  /* Phones and small tablets: full screen, like an app on a phone. The dock
+     floats over the bottom, so scrolling content clears it. */
+  @media (max-width: 768px) {
+    .window {
+      box-shadow: none;
+      background: rgba(246, 247, 250, 0.96);
+    }
+
+    .titlebar {
+      height: 54px;
+      padding: 0 12px;
+    }
+
+    .titlebar-title {
+      font-size: 16px;
+    }
+
+    .menu {
+      display: flex;
+    }
+
+    .close {
+      display: none;
+    }
+
+    .body {
+      padding-bottom: calc(var(--taskbar-height) + var(--taskbar-margin) * 2 + 24px);
+    }
   }
 </style>

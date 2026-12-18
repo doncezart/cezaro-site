@@ -1,138 +1,214 @@
 [
   {
-    "id": "business",
-    "type": "list-folder",
-    "icon": "/icons/folder.svg",
-    "label": "Business",
-    "children": [
-      {
-        "icon": "/icons/folder.svg",
-        "title": "DONCEZART",
-        "subtitle": "doncez.art",
-        "url": "https://doncez.art"
-      },
-      {
-        "icon": "/icons/folder.svg",
-        "title": "DesignerulTau",
-        "subtitle": "designerultau.ro",
-        "url": "https://designerultau.ro"
-      }
-    ]
-  },
-  {
-    "id": "notes",
-    "type": "simple",
-    "icon": "/icons/notes.svg",
-    "label": "Notes",
-    "target": "/notes"
-  },
-  {
-    "id": "photos",
-    "type": "simple",
-    "icon": "/icons/photos.svg",
-    "label": "Media",
-    "target": "/media"
-  },
-  {
-    "id": "music",
-    "type": "simple",
-    "icon": "/icons/music.svg",
-    "label": "Playlists",
-    "target": "/music"
-  },
-  {
-    "id": "tools",
-    "type": "simple",
-    "icon": "/icons/tools.svg",
-    "label": "Tools",
-    "target": "/tools"
-  },
-  {
-    "id": "email",
-    "type": "simple",
-    "icon": "/icons/mail.svg",
-    "label": "Mail",
-    "target": "mailto:tiniu@ceza.ro",
-    "external": true
-  },
-  {
     "id": "instagram",
     "type": "simple",
-    "icon": "/icons/instagram.svg",
+    "icon": "/icons/app/instagram.svg",
     "label": "Instagram",
     "target": "https://www.instagram.com/cezar.ique",
-    "external": true
+    "external": true,
+    "side": "left"
   },
   {
     "id": "youtube",
     "type": "simple",
-    "icon": "/icons/youtube.svg",
+    "icon": "/icons/app/youtube.svg",
     "label": "YouTube",
     "target": "https://www.youtube.com/@graphic_design",
-    "external": true
-  },
-  {
-    "id": "github",
-    "type": "simple",
-    "icon": "/icons/github.svg",
-    "label": "GitHub",
-    "target": "https://github.com/doncezart",
-    "external": true
-  },
-  {
-    "id": "discord",
-    "type": "simple",
-    "icon": "/icons/discord.svg",
-    "label": "Discord",
-    "target": "https://discordapp.com/users/462052434563563522/",
-    "external": true
+    "external": true,
+    "side": "left"
   },
   {
     "id": "tiktok",
     "type": "simple",
-    "icon": "/icons/tiktok.svg",
+    "icon": "/icons/app/tiktok.svg",
     "label": "TikTok",
     "target": "https://www.tiktok.com/@cezar.ique",
-    "external": true
+    "external": true,
+    "side": "left"
   },
   {
     "id": "facebook",
     "type": "simple",
-    "icon": "/icons/facebook.svg",
+    "icon": "/icons/app/facebook.svg",
     "label": "Facebook",
     "target": "https://www.facebook.com/doncezarr",
-    "external": true
+    "external": true,
+    "side": "left"
   },
   {
-    "id": "steam",
-    "type": "simple",
-    "icon": "/icons/steam.svg",
-    "label": "Steam",
-    "target": "https://steamcommunity.com/id/doncezar",
-    "external": true
+    "id": "other-socials",
+    "type": "grid-folder",
+    "icon": "/icons/folder.svg",
+    "label": "Other Socials",
+    "side": "left",
+    "children": [
+      {
+        "id": "github",
+        "type": "simple",
+        "icon": "/icons/app/github.svg",
+        "label": "GitHub",
+        "target": "https://github.com/doncezart",
+        "external": true,
+        "description": "doncezart"
+      },
+      {
+        "id": "steam",
+        "type": "simple",
+        "icon": "/icons/app/steam.svg",
+        "label": "Steam",
+        "target": "https://steamcommunity.com/id/doncezar",
+        "external": true,
+        "description": "doncezar"
+      }
+    ]
   },
   {
-    "id": "pinterest",
-    "type": "simple",
-    "icon": "/icons/pinterest.svg",
-    "label": "Pinterest",
-    "target": "https://pinterest.com/goldieczr",
-    "external": true
+    "id": "contact",
+    "type": "grid-folder",
+    "icon": "/icons/folder.svg",
+    "label": "Contact",
+    "side": "left",
+    "children": [
+      {
+        "id": "mail",
+        "type": "simple",
+        "icon": "/icons/app/mail.svg",
+        "label": "Mail",
+        "target": "mailto:tiniu@ceza.ro",
+        "external": true,
+        "description": "Send me an email"
+      },
+      {
+        "id": "discord",
+        "type": "simple",
+        "icon": "/icons/app/discord.svg",
+        "label": "Discord",
+        "target": "https://discordapp.com/users/462052434563563522/",
+        "external": true,
+        "description": "Message me directly"
+      }
+    ]
   },
   {
-    "id": "snapchat",
-    "type": "simple",
-    "icon": "/icons/snapchat.svg",
-    "label": "Snapchat",
-    "target": "https://snapchat.com/add/parfumulafemei",
-    "external": true
+    "id": "art",
+    "type": "grid-folder",
+    "icon": "/icons/folder.svg",
+    "label": "Art",
+    "side": "left",
+    "children": [
+      {
+        "id": "vsco",
+        "type": "simple",
+        "icon": "/icons/app/vsco.svg",
+        "label": "VSCO",
+        "target": "https://vsco.co/doncezart",
+        "external": true,
+        "description": "doncezart"
+      },
+      {
+        "id": "tumblr",
+        "type": "simple",
+        "icon": "/icons/app/tumblr.svg",
+        "label": "Tumblr",
+        "target": "https://fides-et-honor.tumblr.com",
+        "external": true,
+        "description": "fides-et-honor"
+      },
+      {
+        "id": "pinterest",
+        "type": "simple",
+        "icon": "/icons/app/pinterest.svg",
+        "label": "Pinterest",
+        "target": "https://pinterest.com/goldieczr",
+        "external": true,
+        "description": "goldieczr"
+      }
+    ]
   },
   {
-    "id": "tumblr",
+    "id": "portfolio",
     "type": "simple",
-    "icon": "/icons/tumblr.svg",
-    "label": "Tumblr",
-    "target": "https://fides-et-honor.tumblr.com",
-    "external": true
+    "icon": "/icons/app/portfolio.svg",
+    "label": "Portfolio",
+    "target": "https://doncez.art/my-work",
+    "external": true,
+    "description": "My video and design work, on DONCEZART",
+    "side": "right"
+  },
+  {
+    "id": "qr",
+    "type": "simple",
+    "icon": "/icons/app/qr.svg",
+    "label": "QR code generator",
+    "target": "/barcode-generator",
+    "description": "Make a QR code or barcode and download it",
+    "side": "right"
+  },
+  {
+    "id": "camera-map",
+    "type": "simple",
+    "icon": "/icons/app/map.svg",
+    "label": "Traffic camera map",
+    "target": "https://cameretrafic.ro/en/harta",
+    "external": true,
+    "description": "Every traffic camera in Romania, on a map",
+    "side": "right"
+  },
+  {
+    "id": "cue",
+    "type": "simple",
+    "icon": "/icons/app/cue.svg",
+    "label": "Cue",
+    "target": "https://cue.doncez.art",
+    "external": true,
+    "description": "A free sound, music and VFX library with an audio editor",
+    "side": "right"
+  },
+  {
+    "id": "bulkmedia",
+    "type": "simple",
+    "icon": "/icons/app/bulkmedia.svg",
+    "label": "BulkMedia",
+    "target": "https://github.com/doncezart/bulkmedia",
+    "external": true,
+    "description": "Download everything you saved on Instagram",
+    "side": "right"
+  },
+  {
+    "id": "somid",
+    "type": "simple",
+    "icon": "/icons/app/somid.svg",
+    "label": "SOMID",
+    "target": "https://github.com/doncezart/SOMID",
+    "external": true,
+    "description": "Telegram bot that downloads Instagram and TikTok posts",
+    "side": "right"
+  },
+  {
+    "id": "beamng",
+    "type": "grid-folder",
+    "icon": "/icons/folder.svg",
+    "label": "BeamNG mods",
+    "side": "right",
+    "children": [
+      {
+        "id": "subtle-ui",
+        "type": "simple",
+        "icon": "/icons/app/subtle.svg",
+        "label": "Subtle UI",
+        "target": "https://github.com/doncezart/beamng-subtleui",
+        "external": true,
+        "description": "A minimal driving dashboard"
+      },
+      {
+        "id": "bragy",
+        "type": "simple",
+        "icon": "/icons/app/bragy.svg",
+        "label": "Bragy",
+        "target": "https://github.com/doncezart/beamng-bragy",
+        "external": true,
+        "description": "Times your drag races"
+      }
+    ]
   }
 ]

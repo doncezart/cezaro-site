@@ -138,7 +138,3 @@
   .action-delete--confirm { background: #c53030; color: #fff; border-color: #c53030; }
   .action-cancel { font-family: Lexend, sans-serif; font-size: 12px; cursor: pointer; padding: 4px 10px; border: 1px solid rgba(0,0,0,0.12); border-radius: 5px; background: transparent; }
 </style>
-<p class="stub">Full media management coming in Plan 3.</p>
-<style>
-  .stub { font-family: 'Lexend', sans-serif; font-size: 14px; color: rgba(0,0,0,0.45); }
-</style>

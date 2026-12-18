@@ -114,9 +114,9 @@
   </header>
 
   <!-- ── Create / Edit form ──────────────────────────────────────────────── -->
-  {#if mode === 'creating' || (typeof mode === 'object' && 'editing' in mode)}
-    {@const isEditing = typeof mode === 'object' && 'editing' in mode}
-    {@const editId = isEditing ? mode.editing : null}
+  {#if mode !== 'idle'}
+    {@const editId = typeof mode === 'object' ? mode.editing : null}
+    {@const isEditing = editId !== null}
 
     <form
       method="POST"

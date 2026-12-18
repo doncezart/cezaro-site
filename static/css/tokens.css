@@ -22,9 +22,9 @@
   --space-8: 32px;
 
   /* Taskbar */
-  --taskbar-height: 56px;
+  --taskbar-height: 64px;
   --taskbar-margin: 8px;
-  --taskbar-radius: 14px;
+  --taskbar-radius: 20px;
 
   /* AppWindow */
   --window-radius: 16px;
@@ -33,6 +33,43 @@
   --window-border: rgba(255, 255, 255, 0.25);
   --window-shadow: 0 24px 80px rgba(0, 0, 0, 0.4);
   --window-titlebar-height: 44px;
+
+  /* App window surface. Shared by AppWindow and the launch rectangle, so the
+     page looks like the surface that grew out of the clicked icon. */
+  --window-surface: rgba(247, 248, 250, 0.93);
+  --window-surface-blur: 40px;
+
+  /* Where an app window sits. On desktop it floats over the wallpaper, a gap
+     from the screen edges, and ends just above the dock; on phones it fills
+     the screen (see the media query below). LaunchOverlay grows to the same
+     box. */
+  --window-gap: 12px;
+  --window-bottom: calc(var(--taskbar-height) + var(--taskbar-margin) * 2);
+  --window-corner: 20px;
+
+  /* Inside app windows: one light, quiet system shared by every app.
+     Text and lines are tints of the same ink, cards are white and lifted
+     a little off the frosted window, sidebars are the frosted window itself. */
+  --ui-ink: #12151c;
+  --ui-muted: rgba(18, 21, 28, 0.58);
+  --ui-faint: rgba(18, 21, 28, 0.4);
+  --ui-line: rgba(18, 21, 28, 0.08);
+  --ui-fill: rgba(18, 21, 28, 0.05);
+  --ui-fill-hover: rgba(18, 21, 28, 0.085);
+  --ui-selected: rgba(18, 21, 28, 0.09);
+  --ui-pane: rgba(255, 255, 255, 0.55);
+  --ui-card: #fff;
+  --ui-card-radius: 16px;
+  --ui-card-shadow:
+    0 0 0 1px rgba(18, 21, 28, 0.06),
+    0 1px 2px rgba(18, 21, 28, 0.05),
+    0 8px 24px rgba(18, 21, 28, 0.06);
+  --ui-card-shadow-hover:
+    0 0 0 1px rgba(18, 21, 28, 0.08),
+    0 2px 4px rgba(18, 21, 28, 0.06),
+    0 14px 34px rgba(18, 21, 28, 0.1);
+  --ui-sidebar-width: 248px;
+  --ui-heading: 'Funnel Display', 'Lexend', sans-serif;
 
   /* Glass */
   --glass-bg: rgba(0, 0, 0, 0.35);
@@ -53,7 +90,10 @@
   --z-wallpaper: 0;
   --z-content: 10;
   --z-overlay: 50;
+  --z-launch: 90;
   --z-taskbar: 100;
+  --z-sheet: 150;   /* desktop folders and menus: above the dock, which they frost */
+  --z-boot: 200;
 
   /* Animation */
   --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
@@ -62,7 +102,15 @@
 
 @media (max-width: 640px) {
   :root {
-    --taskbar-height: 48px;
+    --taskbar-height: 68px;
+  }
+}
+
+@media (max-width: 768px) {
+  :root {
+    --window-gap: 0px;
+    --window-bottom: 0px;
+    --window-corner: 0px;
   }
 }
 
@@ -70,6 +118,7 @@
 
 *, *::before, *::after {
   box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
 }
 
 * {
@@ -97,4 +146,115 @@ input, button, textarea, select {
 
 p, h1, h2, h3, h4, h5, h6 {
   overflow-wrap: break-word;
+}
+
+/* ── Accessibility: honour prefers-reduced-motion ───────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ── Accessibility: visible focus for keyboard users ─────────────────────── */
+:focus-visible {
+  outline: 2px solid #2563eb;
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+
+/* ── App UI: shared pieces used inside app windows ──────────────────────── */
+
+/* Segmented control (iOS/macOS style): a tinted track with a white thumb on
+   the selected option. Options are links or buttons with .segment. */
+.segmented {
+  display: inline-flex;
+  gap: 2px;
+  padding: 2px;
+  border-radius: 10px;
+  background: var(--ui-fill);
+}
+
+.segment {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  height: 28px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  font-family: 'Lexend', sans-serif;
+  font-size: 12.5px;
+  font-weight: 450;
+  color: var(--ui-muted);
+  cursor: pointer;
+  transition: background 150ms ease, color 150ms ease;
+}
+
+.segment:hover {
+  color: var(--ui-ink);
+}
+
+.segment.is-active,
+.segment[aria-current='true'],
+.segment[aria-pressed='true'] {
+  background: #fff;
+  color: var(--ui-ink);
+  font-weight: 500;
+  box-shadow: 0 1px 2px rgba(18, 21, 28, 0.12), 0 0 0 0.5px rgba(18, 21, 28, 0.06);
+}
+
+.segment[aria-disabled='true'] {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.segment:focus-visible {
+  outline: 2px solid #2563eb;
+  outline-offset: 1px;
+}
+
+/* Sidebar rows: rounded, tinted when selected, like macOS source lists. */
+.side-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 34px;
+  padding: 0 10px;
+  border-radius: 9px;
+  font-family: 'Lexend', sans-serif;
+  font-size: 13.5px;
+  color: var(--ui-ink);
+  text-decoration: none;
+  transition: background 120ms ease;
+}
+
+.side-row:hover {
+  background: var(--ui-fill);
+}
+
+.side-row.is-active,
+.side-row[aria-current='page'] {
+  background: var(--ui-selected);
+  font-weight: 500;
+}
+
+.side-count {
+  margin-left: auto;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  color: var(--ui-faint);
+}
+
+.side-heading {
+  padding: 14px 10px 6px;
+  font-family: 'Lexend', sans-serif;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--ui-faint);
 }

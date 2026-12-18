@@ -55,6 +55,7 @@
     grid.style.position = 'relative';
 
     async function init() {
+      if (!grid) return;
       await tick();
       runMasonry();
       grid.querySelectorAll('img').forEach((img) => {
@@ -132,6 +133,7 @@
             muted
             playsinline
             preload="metadata"
+            disablePictureInPicture
             class="thumb-video"
             onloadeddata={(e) => { (e.currentTarget as HTMLVideoElement).currentTime = 0.001; }}
           ></video>
@@ -147,6 +149,7 @@
             muted
             playsinline
             loop
+            disablePictureInPicture
             tabindex="-1"
           ></video>
         {/if}
@@ -166,50 +169,57 @@
   .gallery-wrap { width: 100%; }
   .gallery-grid { opacity: 0; transition: opacity 0.2s; }
   .gallery-grid--ready { opacity: 1; }
+
   .gallery-item {
-    border-radius: 8px;
-    overflow: hidden;
-    cursor: pointer;
     position: relative;
-    background: rgba(0, 0, 0, 0.05);
+    overflow: hidden;
+    border-radius: 12px;
+    background: var(--ui-fill);
+    box-shadow: 0 0 0 1px rgba(18, 21, 28, 0.05);
+    cursor: pointer;
+    transition: box-shadow 200ms ease, transform 200ms var(--ease-out);
   }
-  .gallery-item:hover { box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15); }
+
+  .gallery-item:hover {
+    box-shadow: 0 0 0 1px rgba(18, 21, 28, 0.06), 0 12px 28px rgba(18, 21, 28, 0.16);
+  }
+
   .gallery-item img,
   .gallery-item video.thumb-video {
-    width: 100%;
     display: block;
-    border-radius: 8px;
+    width: 100%;
   }
+
   .hover-preview {
     position: absolute;
     inset: 0;
     width: 100%;
     height: 100%;
     object-fit: cover;
-    border-radius: 8px;
     pointer-events: none;
   }
-  .type-badge {
-    position: absolute;
-    top: 6px;
-    left: 6px;
-    background: rgba(0, 0, 0, 0.55);
-    color: #fff;
-    font-size: 12px;
-    padding: 2px 6px;
-    border-radius: 6px;
-    pointer-events: none;
-  }
+
+  /* Frosted badges, like the ones on photos in a phone gallery. */
+  .type-badge,
   .carousel-count {
     position: absolute;
-    top: 6px;
-    right: 6px;
-    background: rgba(0, 0, 0, 0.55);
+    top: 8px;
+    padding: 3px 8px;
+    border-radius: 999px;
+    background: rgba(12, 16, 24, 0.45);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    font-family: 'Lexend', sans-serif;
+    font-size: 11.5px;
     color: #fff;
-    font-family: Lexend, sans-serif;
-    font-size: 11px;
-    padding: 2px 6px;
-    border-radius: 6px;
     pointer-events: none;
+  }
+
+  .type-badge {
+    left: 8px;
+  }
+
+  .carousel-count {
+    right: 8px;
   }
 </style>

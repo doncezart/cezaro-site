@@ -1,56 +1,37 @@
 // src/lib/server/media-upload.ts
 /**
  * Server-side image thumbnail generation for media items.
- *
- * Fetches the original image from R2, resizes it to 400px wide WebP,
- * generates a 16px base64 blur placeholder, uploads both to R2,
- * and writes the URLs back to the media_item DB row.
- *
- * Designed for fire-and-forget invocation from form actions:
- *   generateImageThumbnailAsync(itemId, mediaUrl).catch(console.error);
  */
 import sharp from 'sharp';
-import { S3Client, PutObjectCommand } from '@aws-sdk/client-s3';
+import { PutObjectCommand } from '@aws-sdk/client-s3';
 import { env } from '$env/dynamic/private';
 import { db } from '$lib/server/db';
 import { mediaItem } from '$lib/server/db/schema';
 import { eq } from 'drizzle-orm';
+import { s3, assertTrustedMediaUrl } from '$lib/server/r2';
 
-function makeS3(): S3Client {
-	return new S3Client({
-		region: 'auto',
-		endpoint: env.R2_ENDPOINT,
-		credentials: {
-			accessKeyId: env.R2_ACCESS_KEY_ID,
-			secretAccessKey: env.R2_SECRET_ACCESS_KEY,
-		},
-	});
-}
+const FETCH_TIMEOUT_MS = 30_000;
+const MAX_IMAGE_BYTES = 50 * 1024 * 1024; // 50 MiB
 
 async function fetchBuffer(url: string): Promise<Buffer> {
-	const res = await fetch(url);
+	assertTrustedMediaUrl(url);
+	const res = await fetch(url, { signal: AbortSignal.timeout(FETCH_TIMEOUT_MS) });
 	if (!res.ok) throw new Error(`Failed to fetch image: ${res.status} ${url}`);
-	return Buffer.from(await res.arrayBuffer());
+	const len = Number(res.headers.get('content-length') ?? '0');
+	if (len && len > MAX_IMAGE_BYTES) throw new Error(`Image too large: ${len} bytes`);
+	const buf = Buffer.from(await res.arrayBuffer());
+	if (buf.byteLength > MAX_IMAGE_BYTES) throw new Error(`Image too large: ${buf.byteLength} bytes`);
+	return buf;
 }
 
-/**
- * Generate a 400px-wide WebP thumbnail for an image media item.
- * Also generates a 16px base64 blur placeholder for progressive loading.
- * Uploads both to R2, writes back to DB.
- *
- * @param itemId  - DB id of the media_item row
- * @param mediaUrl - Public CDN URL of the original image
- */
 export async function generateImageThumbnailAsync(itemId: number, mediaUrl: string): Promise<void> {
 	const original = await fetchBuffer(mediaUrl);
 
-	// Thumbnail: 400px wide, WebP, quality 80
 	const thumbnailBuf = await sharp(original)
 		.resize({ width: 400, withoutEnlargement: true })
 		.webp({ quality: 80 })
 		.toBuffer();
 
-	// Blur placeholder: 16px wide, WebP, very low quality, base64 inline
 	const blurBuf = await sharp(original)
 		.resize({ width: 16, withoutEnlargement: true })
 		.webp({ quality: 20 })
@@ -58,10 +39,9 @@ export async function generateImageThumbnailAsync(itemId: number, mediaUrl: stri
 
 	const blurDataUrl = `data:image/webp;base64,${blurBuf.toString('base64')}`;
 
-	const s3 = makeS3();
 	const thumbKey = `media/thumbs/${itemId}.webp`;
 
-	await s3.send(
+	await s3().send(
 		new PutObjectCommand({
 			Bucket: env.R2_BUCKET_NAME,
 			Key: thumbKey,

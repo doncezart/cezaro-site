@@ -1,11 +1,8 @@
 <script lang="ts">
   import { player, type SnippetWithSong } from '$lib/stores/player.svelte';
-  import StreamingPopup from '$lib/components/music/StreamingPopup.svelte';
   import type { AlbumWithSongs } from '$lib/server/music-queries';
 
   let { album }: { album: AlbumWithSongs } = $props();
-
-  let streamingOpen = $state(false);
 
   let allSnippets = $derived<SnippetWithSong[]>(
     album.songs.flatMap((song) =>
@@ -27,92 +24,136 @@
     }
   }
 
-  let hasAnyStreamingLink = $derived(
-    !!(album.spotifyUrl || album.appleMusicUrl || album.youtubeUrl ||
-       album.tidalUrl || album.soundcloudUrl || album.bandcampUrl)
-  );
 </script>
 
-<div class="album-card" class:album-card--playing={isPlaying}>
-  <div class="album-thumb">
+<div class="album-card" class:playing={isPlaying}>
+  <a class="cover" href="/music/albums/{album.id}" aria-label="Open {album.title}">
     {#if album.thumbnailUrl}
       <img
         src={album.thumbnailUrl}
-        alt="{album.title} cover"
-        class="thumb-img"
+        alt=""
+        loading="lazy"
         style={album.blurDataUrl ? `background-image:url('${album.blurDataUrl}');background-size:cover` : ''}
       />
     {:else}
-      <div class="thumb-ph" aria-hidden="true">💿</div>
+      <svg viewBox="0 0 24 24" width="40" height="40" aria-hidden="true">
+        <circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.4" />
+        <circle cx="12" cy="12" r="2.2" fill="currentColor" />
+      </svg>
     {/if}
-  </div>
+  </a>
 
-  <div class="album-info">
-    <div class="album-title">{album.title}</div>
-    {#if album.artist}<div class="album-artist">{album.artist}</div>{/if}
-    {#if album.year}<div class="album-year">{album.year}</div>{/if}
-    <div class="album-track-count">{album.songs.length} track{album.songs.length !== 1 ? 's' : ''}</div>
-  </div>
-
-  <div class="album-actions">
-    {#if allSnippets.length > 0}
-      <button
-        class="btn-preview"
-        class:btn-preview--playing={isPlaying}
-        onclick={handlePreview}
-        aria-label="{isPlaying ? 'Pause' : 'Play'} album preview"
-      >
-        {isPlaying ? '⏸' : '▶'} Preview
-      </button>
-    {/if}
-
-    <a href="/music/albums/{album.id}" class="btn-enter">Browse album →</a>
-
-    <button
-      class="btn-stream"
-      onclick={() => (streamingOpen = true)}
-      aria-label="Open streaming options"
-    >
-      {hasAnyStreamingLink ? 'Listen on…' : 'Streaming links'}
+  {#if allSnippets.length > 0}
+    <button class="play" onclick={handlePreview} aria-label="{isPlaying ? 'Pause' : 'Play'} {album.title} preview">
+      <svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true">
+        {#if isPlaying}
+          <rect x="3.5" y="2.5" width="3" height="11" rx="1" fill="currentColor" />
+          <rect x="9.5" y="2.5" width="3" height="11" rx="1" fill="currentColor" />
+        {:else}
+          <path d="M4.5 2.9v10.2a.9.9 0 0 0 1.36.77l8.2-5.1a.9.9 0 0 0 0-1.54l-8.2-5.1A.9.9 0 0 0 4.5 2.9Z" fill="currentColor" />
+        {/if}
+      </svg>
     </button>
-  </div>
+  {/if}
+
+  <a class="title" href="/music/albums/{album.id}">{album.title}</a>
+  <span class="meta">
+    {[album.artist, album.year].filter(Boolean).join(', ') || `${album.songs.length} track${album.songs.length === 1 ? '' : 's'}`}
+  </span>
 </div>
 
-<StreamingPopup {album} bind:open={streamingOpen} />
-
 <style>
+  /* Cover first, like an album in a music app, with a play button that
+     appears over it on hover. */
   .album-card {
-    display: flex; flex-direction: column;
-    background: rgba(255,255,255,0.7);
-    border: 1px solid rgba(0,0,0,0.07);
-    border-radius: 12px; overflow: hidden;
-    transition: transform 120ms ease, box-shadow 120ms ease;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    font-family: 'Lexend', sans-serif;
   }
-  .album-card:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0,0,0,0.1); }
-  .album-card--playing { border-color: rgba(0,0,0,0.2); }
 
-  .album-thumb { position:relative; aspect-ratio:1; background:rgba(0,0,0,0.06); overflow:hidden; }
-  .thumb-img { width:100%; height:100%; object-fit:cover; display:block; }
-  .thumb-ph { width:100%; height:100%; display:flex; align-items:center; justify-content:center; font-size:40px; }
-
-  .album-info { padding:10px 12px 6px; display:flex; flex-direction:column; gap:2px; }
-  .album-title { font-family:'Lexend',sans-serif; font-size:13px; font-weight:500; color:#1a1a1a; }
-  .album-artist { font-family:'Lexend',sans-serif; font-size:12px; color:rgba(0,0,0,0.5); }
-  .album-year { font-family:'Lexend',sans-serif; font-size:11px; color:rgba(0,0,0,0.35); }
-  .album-track-count { font-family:'Lexend',sans-serif; font-size:11px; color:rgba(0,0,0,0.3); margin-top:2px; }
-
-  .album-actions { padding:6px 10px 10px; display:flex; flex-direction:column; gap:5px; }
-  .btn-preview, .btn-stream {
-    padding:5px 10px; border-radius:7px; font-family:'Lexend',sans-serif; font-size:11px;
-    cursor:pointer; border:1px solid rgba(0,0,0,0.1); background:rgba(0,0,0,0.04);
-    color:rgba(0,0,0,0.65); transition:background 100ms;
+  .cover {
+    display: grid;
+    place-items: center;
+    aspect-ratio: 1;
+    margin-bottom: 9px;
+    overflow: hidden;
+    border-radius: 14px;
+    background: linear-gradient(160deg, #ffe3e7, #ffc4cd);
+    color: #e5203e;
+    box-shadow: 0 0 0 1px rgba(18, 21, 28, 0.06), 0 6px 18px rgba(18, 21, 28, 0.08);
+    transition: transform 220ms var(--ease-out), box-shadow 220ms ease;
   }
-  .btn-preview:hover, .btn-stream:hover { background:rgba(0,0,0,0.08); }
-  .btn-preview--playing { background:#1a1a1a; color:white; border-color:#1a1a1a; }
-  .btn-enter {
-    padding:5px 10px; border-radius:7px; font-family:'Lexend',sans-serif; font-size:11px;
-    text-decoration:none; background:rgba(0,0,0,0.04); border:1px solid rgba(0,0,0,0.1);
-    color:rgba(0,0,0,0.65); text-align:center; transition:background 100ms;
+
+  .album-card:hover .cover {
+    transform: translateY(-2px);
+    box-shadow: 0 0 0 1px rgba(18, 21, 28, 0.08), 0 14px 30px rgba(18, 21, 28, 0.14);
   }
-  .btn-enter:hover { background:rgba(0,0,0,0.08); }
+
+  .cover img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .play {
+    position: absolute;
+    right: 10px;
+    top: 0;
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    margin-top: calc(100% - 50px);
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: #e5203e;
+    color: #fff;
+    box-shadow: 0 6px 16px rgba(229, 32, 62, 0.45);
+    cursor: pointer;
+    opacity: 0;
+    transform: translateY(4px);
+    transition: opacity 180ms ease, transform 180ms var(--ease-out);
+  }
+
+  .album-card:hover .play,
+  .album-card.playing .play,
+  .play:focus-visible {
+    opacity: 1;
+    transform: none;
+  }
+
+  @media (hover: none) {
+    .play {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  .title {
+    overflow: hidden;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--ui-ink);
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    text-decoration: none;
+  }
+
+  .title:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .meta {
+    margin-top: 1px;
+    overflow: hidden;
+    font-size: 12.5px;
+    color: var(--ui-muted);
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
 </style>

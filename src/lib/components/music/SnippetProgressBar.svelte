@@ -82,6 +82,8 @@
         style="left: {h.startFrac * 100}%; width: {(h.endFrac - h.startFrac) * 100}%"
       ></div>
     {/each}
+    <!-- Played so far -->
+    <div class="fill" style="width: {thumbFrac * 100}%"></div>
     <!-- Playhead thumb -->
     <div class="thumb" style="left: {thumbFrac * 100}%"></div>
   </div>
@@ -90,45 +92,67 @@
 <style>
   .progress-bar {
     position: relative;
-    width: 100%;
-    height: 20px;
     display: flex;
     align-items: center;
+    width: 100%;
+    height: 16px;
     cursor: pointer;
     user-select: none;
+  }
+
+  .progress-bar:focus-visible {
+    outline: 2px solid #2563eb;
+    outline-offset: 2px;
+    border-radius: 4px;
   }
 
   .track {
     position: relative;
     width: 100%;
     height: 4px;
-    background: rgba(255, 255, 255, 0.2);
     border-radius: 2px;
-    overflow: visible;
+    background: rgba(18, 21, 28, 0.1);
   }
 
+  /* The parts of the song that have a preview, faintly marked. */
   .snippet-region {
     position: absolute;
     top: 0;
     height: 100%;
-    background: rgba(255, 255, 255, 0.5);
     border-radius: 2px;
+    background: rgba(229, 32, 62, 0.22);
+    pointer-events: none;
+  }
+
+  .fill {
+    position: absolute;
+    top: 0;
+    left: 0;
+    height: 100%;
+    border-radius: 2px;
+    background: rgba(18, 21, 28, 0.62);
     pointer-events: none;
   }
 
   .thumb {
     position: absolute;
     top: 50%;
-    width: 12px;
-    height: 12px;
+    width: 11px;
+    height: 11px;
     border-radius: 50%;
-    background: white;
-    transform: translate(-50%, -50%);
+    background: #fff;
+    box-shadow: 0 0 0 0.5px rgba(18, 21, 28, 0.2), 0 1px 4px rgba(18, 21, 28, 0.3);
+    transform: translate(-50%, -50%) scale(0);
     pointer-events: none;
-    transition: transform 0.1s ease;
+    transition: transform 0.12s ease;
   }
 
-  .progress-bar:hover .thumb {
-    transform: translate(-50%, -50%) scale(1.3);
+  .progress-bar:hover .thumb,
+  .progress-bar:focus-visible .thumb {
+    transform: translate(-50%, -50%) scale(1);
+  }
+
+  .progress-bar:hover .fill {
+    background: #e5203e;
   }
 </style>

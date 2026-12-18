@@ -49,6 +49,12 @@
   );
 </script>
 
+{#snippet folderGlyph()}
+  <svg class="folder__glyph" viewBox="0 0 20 20" width="17" height="17" aria-hidden="true">
+    <path d="M2.75 5.75a2 2 0 0 1 2-2h3.1c.5 0 .98.19 1.35.53l1.1 1.02c.37.34.85.53 1.35.53h3.6a2 2 0 0 1 2 2v6.42a2 2 0 0 1-2 2H4.75a2 2 0 0 1-2-2Z" fill="currentColor" fill-opacity=".16" stroke="currentColor" stroke-width="1.4" />
+  </svg>
+{/snippet}
+
 <nav class="folder-tree" aria-label="Notes navigation">
   {#each sortedGroups as group (group.categoryId)}
     <div class="folder">
@@ -62,11 +68,13 @@
             href="/notes/{lang}?category={group.categorySlug}"
             onclick={() => expandCategory(group)}
           >
+            {@render folderGlyph()}
             <span class="folder__name">{group.categoryName}</span>
             <span class="folder__count">{group.notes.length}</span>
           </a>
         {:else}
           <span class="folder__name-btn folder__name-btn--plain">
+            {@render folderGlyph()}
             <span class="folder__name">{group.categoryName}</span>
             <span class="folder__count">{group.notes.length}</span>
           </span>
@@ -79,7 +87,9 @@
           aria-label="Toggle {group.categoryName}"
           title={isExpanded(group) ? 'Collapse' : 'Expand'}
         >
-          {isExpanded(group) ? '▾' : '▸'}
+          <svg class="chevron" class:open={isExpanded(group)} viewBox="0 0 16 16" width="12" height="12" aria-hidden="true">
+            <path d="M6 3.5 10.5 8 6 12.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
         </button>
       </div>
 
@@ -104,70 +114,55 @@
 
 <style>
   .folder-tree {
-    font-family: Lexend, sans-serif;
-    font-size: 13px;
-    padding: 8px 0;
-  }
-  .folder {
-    margin-bottom: 2px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    font-family: 'Lexend', sans-serif;
   }
 
-  /* Header row: [name link | arrow button] */
+  /* Folder row: [glyph name count | chevron] */
   .folder__header-row {
+    position: relative;
     display: flex;
     align-items: center;
-    gap: 2px;
-    border-radius: 6px;
-  }
-  .folder__header-row--active .folder__name-btn {
-    color: #000;
-    font-weight: 600;
+    border-radius: 9px;
+    transition: background 120ms ease;
   }
 
-  /* Clickable name area */
+  .folder__header-row:hover {
+    background: var(--ui-fill);
+  }
+
+  .folder__header-row--active {
+    background: var(--ui-selected);
+  }
+
   .folder__name-btn {
     flex: 1;
     display: flex;
     align-items: center;
-    gap: 6px;
-    padding: 5px 4px 5px 10px;
-    border-radius: 6px;
-    text-decoration: none;
-    color: rgba(0, 0, 0, 0.7);
-    transition: background 0.1s, color 0.1s;
+    gap: 9px;
     min-width: 0;
-    cursor: pointer;
+    min-height: 34px;
+    padding: 0 4px 0 10px;
+    border-radius: 9px;
+    font-size: 13.5px;
+    color: var(--ui-ink);
+    text-decoration: none;
   }
-  .folder__name-btn:hover {
-    background: rgba(0, 0, 0, 0.06);
-    color: #000;
+
+  .folder__header-row--active .folder__name-btn {
+    font-weight: 500;
   }
+
   .folder__name-btn--plain {
     cursor: default;
   }
-  .folder__name-btn--plain:hover {
-    background: none;
-  }
 
-  /* Separate arrow toggle button on the right */
-  .folder__arrow {
-    flex-shrink: 0;
-    width: 28px;
-    height: 28px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    border: none;
-    background: none;
-    cursor: pointer;
-    border-radius: 5px;
-    color: rgba(0, 0, 0, 0.35);
-    font-size: 10px;
-    transition: background 0.1s, color 0.1s;
-  }
-  .folder__arrow:hover {
-    background: rgba(0, 0, 0, 0.07);
-    color: rgba(0, 0, 0, 0.65);
+  /* The Notes app's own yellow. */
+  .folder__glyph {
+    flex: none;
+    color: #e0a100;
   }
 
   .folder__name {
@@ -176,41 +171,76 @@
     text-overflow: ellipsis;
     white-space: nowrap;
   }
+
   .folder__count {
-    font-size: 11px;
-    background: rgba(0, 0, 0, 0.07);
-    border-radius: 10px;
-    padding: 1px 6px;
-    color: rgba(0, 0, 0, 0.45);
-    flex-shrink: 0;
+    flex: none;
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+    color: var(--ui-faint);
   }
 
-  /* Notes list */
-  .folder__notes {
-    list-style: none;
-    margin: 0;
+  .folder__arrow {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    width: 28px;
+    height: 28px;
+    margin-right: 3px;
     padding: 0;
+    border: 0;
+    border-radius: 7px;
+    background: none;
+    color: var(--ui-faint);
+    cursor: pointer;
   }
+
+  .folder__arrow:hover {
+    background: var(--ui-fill-hover);
+    color: var(--ui-ink);
+  }
+
+  .chevron {
+    transition: transform 160ms var(--ease-out);
+  }
+
+  .chevron.open {
+    transform: rotate(90deg);
+  }
+
+  /* Notes inside an open folder */
+  .folder__notes {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    margin: 2px 0 6px;
+    padding: 0;
+    list-style: none;
+  }
+
   .folder__note {
     display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    padding: 3px 10px 3px 22px;
+    align-items: center;
+    min-height: 30px;
+    padding: 0 10px 0 36px;
+    border-radius: 8px;
+    font-size: 13px;
+    color: var(--ui-muted);
     text-decoration: none;
-    border-radius: 4px;
-    color: rgba(0, 0, 0, 0.6);
-    transition: background 0.1s;
-    gap: 6px;
+    transition: background 120ms ease, color 120ms ease;
   }
+
   .folder__note:hover {
-    background: rgba(0, 0, 0, 0.04);
-    color: #000;
+    background: var(--ui-fill);
+    color: var(--ui-ink);
   }
+
   .folder__note--current {
-    font-weight: 600;
-    color: #000;
-    background: rgba(0, 0, 0, 0.04);
+    background: var(--ui-selected);
+    color: var(--ui-ink);
+    font-weight: 500;
   }
+
   .note-title {
     flex: 1;
     overflow: hidden;

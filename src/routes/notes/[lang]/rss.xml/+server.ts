@@ -51,7 +51,7 @@ export const GET: RequestHandler = async ({ params }) => {
     .select({
       noteId: noteCategory.noteId,
       catName: categoryTranslation.name,
-      catSlug: category.slug,
+      catSlug: categoryTranslation.slug,
     })
     .from(noteCategory)
     .innerJoin(category, eq(noteCategory.categoryId, category.id))
@@ -64,7 +64,8 @@ export const GET: RequestHandler = async ({ params }) => {
   const catByNoteId = new Map<number, string>();
   for (const c of catRows) {
     if (noteIds.includes(c.noteId)) {
-      catByNoteId.set(c.noteId, c.catName ?? c.catSlug);
+      const name = c.catName ?? c.catSlug;
+      if (name !== null) catByNoteId.set(c.noteId, name);
     }
   }
 

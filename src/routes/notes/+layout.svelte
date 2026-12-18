@@ -9,9 +9,9 @@
   /* ── Prose: applied to .note-body injected HTML ─────────────────────────── */
   :global(.note-body) {
     font-family: Lexend, sans-serif;
-    font-size: 15px;
+    font-size: 16px;
     line-height: 1.75;
-    color: #111;
+    color: #1c2029;
     max-width: 680px;
   }
   :global(.note-body h1),
@@ -20,15 +20,17 @@
   :global(.note-body h4) {
     font-family: 'Funnel Display', Lexend, sans-serif;
     font-weight: 600;
-    line-height: 1.3;
-    margin-top: 2em;
+    line-height: 1.25;
+    letter-spacing: -0.015em;
+    margin-top: 1.8em;
     margin-bottom: 0.5em;
-    color: #000;
+    color: #12151c;
   }
   :global(.note-body h1) { font-size: 28px; }
-  :global(.note-body h2) { font-size: 22px; }
+  :global(.note-body h2) { font-size: 24px; }
   :global(.note-body h3) { font-size: 18px; }
-  :global(.note-body p)  { margin-bottom: 1em; }
+  :global(.note-body p)  { margin-bottom: 1.1em; }
+  :global(.note-body > :first-child) { margin-top: 0; }
   :global(.note-body ul),
   :global(.note-body ol) {
     padding-left: 1.5em;
@@ -36,20 +38,22 @@
   }
   :global(.note-body li) { margin-bottom: 0.25em; }
   :global(.note-body blockquote) {
-    border-left: 3px solid rgba(0, 0, 0, 0.15);
+    border-left: 3px solid #f2b600;
     padding-left: 1em;
-    color: rgba(0, 0, 0, 0.55);
-    margin: 1.5em 0;
+    padding: 2px 0 2px 1em;
+    color: rgba(18, 21, 28, 0.62);
+    font-size: 1.06em;
+    margin: 1.6em 0;
   }
   :global(.note-body code) {
-    font-size: 0.875em;
-    background: rgba(0, 0, 0, 0.06);
-    border-radius: 3px;
-    padding: 2px 5px;
+    font-size: 0.86em;
+    background: rgba(18, 21, 28, 0.06);
+    border-radius: 6px;
+    padding: 2px 6px;
   }
   :global(.note-body pre) {
-    background: #f6f8fa;
-    border-radius: 8px;
+    background: #0f1319;
+    border-radius: 14px;
     padding: 16px;
     overflow-x: auto;
     margin-bottom: 1.5em;
@@ -82,9 +86,29 @@
     margin: 2em 0;
   }
   :global(.note-body a) {
-    color: #000;
+    color: inherit;
     text-decoration: underline;
+    text-decoration-color: #f2b600;
+    text-decoration-thickness: 2px;
     text-underline-offset: 3px;
+  }
+  :global(.note-body a:hover) {
+    background: rgba(242, 182, 0, 0.16);
+  }
+  :global(.note-body img),
+  :global(.note-body video) {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    margin: 1.6em 0;
+    border-radius: 14px;
+  }
+  :global(.note-body li::marker) {
+    color: #c99200;
+  }
+  :global(.note-body strong) {
+    font-weight: 600;
+    color: #12151c;
   }
   :global(.note-body .heading-anchor) {
     opacity: 0;
@@ -104,14 +128,14 @@
     display: flex;
     align-items: center;
     gap: 12px;
-    background: rgba(255, 255, 255, 0.75);
-    border: 1px solid rgba(0, 0, 0, 0.1);
-    border-radius: 10px;
+    background: #fff;
+    border: 1px solid rgba(18, 21, 28, 0.06);
+    border-radius: 14px;
     padding: 14px 18px;
     text-decoration: none;
     color: #111;
     margin: 1.5em 0;
-    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
+    box-shadow: 0 1px 2px rgba(18, 21, 28, 0.05), 0 8px 24px rgba(18, 21, 28, 0.06);
     transition: box-shadow 0.15s, transform 0.15s;
   }
   :global(.download-block::before) {
