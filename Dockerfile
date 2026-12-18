@@ -29,9 +29,10 @@ ENV HOST=0.0.0.0
 ENV BODY_SIZE_LIMIT=524288000
 ENV DATA_DIR=/data
 
-# ffmpeg/ffprobe are required by media-preview and audio-service.
+# ffmpeg/ffprobe are required by media-preview and audio-service; curl lets
+# a host-side health check (e.g. Coolify's) probe /healthz.
 RUN apt-get update \
-    && apt-get install -y --no-install-recommends ffmpeg tini ca-certificates \
+    && apt-get install -y --no-install-recommends ffmpeg tini ca-certificates curl \
     && rm -rf /var/lib/apt/lists/*
 
 # Drop privileges.
