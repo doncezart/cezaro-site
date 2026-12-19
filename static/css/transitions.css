@@ -6,11 +6,9 @@
 /* What takes part, beyond the page as a whole:
    app-window  the app window, and for open/close the icon it grows from
    desktop     the icons and widgets on the desktop
-   dock        the dock, which stays put on top of everything
-   app-content an app's content pane, for moves inside one app */
+   dock        the dock, which stays put on top of everything */
 .desktop { view-transition-name: desktop; }
 .taskbar { view-transition-name: dock; }
-html[data-vt='within'] .vt-content { view-transition-name: app-content; }
 
 /* One timing for every moving part: quick to start, long soft landing. */
 ::view-transition-group(*) {
@@ -24,10 +22,13 @@ html[data-vt='within'] .vt-content { view-transition-name: app-content; }
   animation: none;
 }
 
-/* The dock doesn't move; it only swaps its active-app dot. */
-::view-transition-old(dock),
+/* The dock doesn't move, and is see-through, so crossfading it would make it
+   flicker. It swaps its active-app dot at once. */
+::view-transition-old(dock) {
+  display: none;
+}
 ::view-transition-new(dock) {
-  animation-duration: 200ms;
+  animation: none;
 }
 
 /* The window fills the morphing box (by default it would keep its own
@@ -44,11 +45,19 @@ html[data-vt='close']::view-transition-new(app-window) {
 }
 
 /* ── Open: the icon grows into the window, the desktop zooms past ─────── */
+/* The window is solid almost at once, with the icon fading off the top of it,
+   so the wallpaper never shows through a half-transparent window. */
 html[data-vt='open']::view-transition-old(app-window) {
-  animation: vt-fade-out 160ms ease-out both;
+  z-index: 1;
+  animation: vt-fade-out 180ms ease-out both;
 }
 html[data-vt='open']::view-transition-new(app-window) {
-  animation: vt-fade-in 220ms ease-out both;
+  animation: vt-fade-in 70ms ease-out both;
+}
+/* An icon in the dock is painted above it, and so would be the window that
+   grows from it. Keep the dock on top. */
+html[data-vt='open']::view-transition-group(dock) {
+  z-index: 1;
 }
 html[data-vt='open']::view-transition-old(desktop) {
   animation: vt-desktop-away 380ms cubic-bezier(0.32, 0.72, 0, 1) both;
@@ -58,8 +67,16 @@ html[data-vt='open']::view-transition-old(desktop) {
 html[data-vt='close']::view-transition-group(app-window) {
   animation-duration: 420ms;
 }
+/* The window starts out behind the dock and, once small, passes in front of it
+   to land on its icon there. */
+html[data-vt='close']::view-transition-group(app-window) {
+  z-index: 1;
+}
+html[data-vt='close']::view-transition-group(dock) {
+  animation: vt-dock-yield 420ms linear both;
+}
 html[data-vt='close']::view-transition-old(app-window) {
-  animation: vt-fade-out 170ms ease-in 70ms both;
+  animation: vt-fade-out 120ms ease-in 130ms both;
 }
 html[data-vt='close']::view-transition-new(app-window) {
   animation: vt-fade-in 160ms ease-out 90ms both;
@@ -72,28 +89,23 @@ html[data-vt='close']::view-transition-old(app-window):only-child {
   animation: vt-window-away 260ms cubic-bezier(0.4, 0, 1, 1) both;
 }
 
-/* ── Switch: another app in the same window ────────────────────────────── */
-html[data-vt='switch']::view-transition-old(app-window) {
-  animation: vt-fade-out 160ms ease-in both;
+/* ── Switch to another app, or move within one ─────────────────────────
+   The old window stays solid and the new one fades in on top. Windows are
+   opaque (the frost is painted, see AppWindow), so the wallpaper can't show
+   through on the way, and whatever is the same in both doesn't change. */
+html[data-vt='switch']::view-transition-old(app-window),
+html[data-vt='within']::view-transition-old(app-window) {
+  animation: none;
+  mix-blend-mode: normal;
 }
-html[data-vt='switch']::view-transition-new(app-window) {
-  animation: vt-rise-in 300ms cubic-bezier(0.32, 0.72, 0, 1) 60ms both;
-}
-
-/* ── Within: the content pane changes, the window around it doesn't ───── */
-html[data-vt='within']::view-transition-group(app-window),
-html[data-vt='within']::view-transition-group(app-content) {
-  animation-duration: 280ms;
-}
-html[data-vt='within']::view-transition-old(app-window),
+html[data-vt='switch']::view-transition-new(app-window),
 html[data-vt='within']::view-transition-new(app-window) {
-  animation-duration: 180ms;
+  animation: vt-fade-in 200ms ease-out both;
+  mix-blend-mode: normal;
 }
-html[data-vt='within']::view-transition-old(app-content) {
-  animation: vt-fade-out 120ms ease-in both;
-}
-html[data-vt='within']::view-transition-new(app-content) {
-  animation: vt-rise-in 280ms cubic-bezier(0.32, 0.72, 0, 1) 40ms both;
+html[data-vt='switch']::view-transition-group(app-window),
+html[data-vt='within']::view-transition-group(app-window) {
+  animation-duration: 200ms;
 }
 
 @keyframes vt-fade-out {
@@ -101,9 +113,6 @@ html[data-vt='within']::view-transition-new(app-content) {
 }
 @keyframes vt-fade-in {
   from { opacity: 0; }
-}
-@keyframes vt-rise-in {
-  from { opacity: 0; transform: translateY(10px); }
 }
 @keyframes vt-desktop-away {
   to { opacity: 0; transform: scale(1.08); filter: blur(4px); }
@@ -113,4 +122,8 @@ html[data-vt='within']::view-transition-new(app-content) {
 }
 @keyframes vt-window-away {
   to { opacity: 0; transform: scale(0.94) translateY(16px); }
+}
+@keyframes vt-dock-yield {
+  0%, 40% { z-index: 2; }
+  41%, 100% { z-index: 0; }
 }

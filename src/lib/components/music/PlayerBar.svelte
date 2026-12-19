@@ -296,7 +296,6 @@
       border-radius: 16px;
       background: rgba(255, 255, 255, 0.86);
       backdrop-filter: blur(24px) saturate(160%);
-      -webkit-backdrop-filter: blur(24px) saturate(160%);
       box-shadow: 0 0 0 1px rgba(18, 21, 28, 0.06), 0 10px 28px rgba(18, 21, 28, 0.14);
     }
 

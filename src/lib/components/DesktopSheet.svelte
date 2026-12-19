@@ -107,7 +107,6 @@
     cursor: default;
     background: linear-gradient(180deg, rgba(22, 30, 48, 0.46), rgba(12, 17, 29, 0.46));
     backdrop-filter: blur(16px) saturate(130%);
-    -webkit-backdrop-filter: blur(16px) saturate(130%);
     animation: scrim-in 220ms ease-out both;
   }
 

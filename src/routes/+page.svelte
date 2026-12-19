@@ -229,7 +229,6 @@
     border-radius: 14px;
     background: rgba(12, 17, 28, 0.62);
     backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
     color: #fff;
     font-size: 12px;
     line-height: 16px;

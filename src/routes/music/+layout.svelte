@@ -91,7 +91,7 @@
         </div>
       </nav>
 
-      <div class="page vt-content">
+      <div class="page">
         {@render children()}
       </div>
     </div>

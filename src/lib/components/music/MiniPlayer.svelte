@@ -73,7 +73,6 @@
     border-radius: 16px;
     background: rgba(255, 255, 255, 0.78);
     backdrop-filter: blur(24px) saturate(160%);
-    -webkit-backdrop-filter: blur(24px) saturate(160%);
     box-shadow: 0 0 0 1px rgba(18, 21, 28, 0.07), 0 12px 32px rgba(18, 21, 28, 0.14);
     font-family: 'Lexend', sans-serif;
     animation: rise 260ms var(--ease-out) both;

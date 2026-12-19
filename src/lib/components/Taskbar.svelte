@@ -110,7 +110,6 @@
 
     background: rgba(12, 17, 28, 0.58);
     backdrop-filter: blur(28px) saturate(140%);
-    -webkit-backdrop-filter: blur(28px) saturate(140%);
     border-radius: var(--taskbar-radius);
 
     /* Glass edge highlight — top border gradient */

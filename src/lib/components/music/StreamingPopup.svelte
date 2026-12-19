@@ -71,7 +71,6 @@
     padding: 20px;
     background: rgba(6, 9, 16, 0.45);
     backdrop-filter: blur(16px) saturate(130%);
-    -webkit-backdrop-filter: blur(16px) saturate(130%);
     animation: fade 180ms ease-out both;
   }
 

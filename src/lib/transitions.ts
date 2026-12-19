@@ -9,7 +9,7 @@ import { onNavigate } from '$app/navigation';
  *   open    desktop → app   The icon you clicked grows into the window.
  *   close   app → desktop   The window shrinks back into its icon.
  *   switch  app → app       The window stays; its contents crossfade.
- *   within  inside one app  Only the content pane changes (.vt-content).
+ *   within  inside one app  The same: only what differs is seen to change.
  *
  * The kind is written to <html data-vt="…"> for the duration, which is what
  * the ::view-transition rules in /css/transitions.css key off. The morphing

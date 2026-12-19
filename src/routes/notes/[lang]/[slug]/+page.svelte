@@ -316,7 +316,6 @@
     border-radius: 14px;
     background: rgba(252, 252, 253, 0.92);
     backdrop-filter: blur(24px) saturate(170%);
-    -webkit-backdrop-filter: blur(24px) saturate(170%);
     box-shadow: 0 0 0 1px rgba(18, 21, 28, 0.08), 0 16px 40px rgba(18, 21, 28, 0.18);
     animation: menu-in 160ms var(--ease-out) both;
   }

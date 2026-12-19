@@ -34,10 +34,11 @@
   --window-shadow: 0 24px 80px rgba(0, 0, 0, 0.4);
   --window-titlebar-height: 44px;
 
-  /* App window surface. Shared by AppWindow and the launch rectangle, so the
-     page looks like the surface that grew out of the clicked icon. */
-  --window-surface: rgba(247, 248, 250, 0.93);
-  --window-surface-blur: 40px;
+  /* App window surface: a light tint over a blurred copy of the wallpaper
+     (see AppWindow). The base colour shows until the wallpaper has loaded. */
+  --window-surface: rgba(247, 248, 251, 0.74);
+  --window-base: #e9ebf0;
+  --window-frost-blur: 36px;
 
   /* Where an app window sits. On desktop it floats over the wallpaper, a gap
      from the screen edges, and ends just above the dock; on phones it fills

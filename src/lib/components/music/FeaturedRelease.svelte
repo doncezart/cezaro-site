@@ -225,7 +225,6 @@
     border-radius: 999px;
     background: rgba(255, 255, 255, 0.18);
     backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
     font-family: 'Lexend', sans-serif;
     font-size: 14px;
     font-weight: 500;

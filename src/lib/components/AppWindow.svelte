@@ -8,6 +8,7 @@
   import { goto, onNavigate } from '$app/navigation';
   import type { Snippet } from 'svelte';
   import { transitionRunning } from '$lib/transitions';
+  import { wallpaper } from '$lib/stores/wallpaper.svelte';
 
   let {
     title,
@@ -65,6 +66,12 @@
 </script>
 
 <div class="window" class:closing={isClosing} class:no-animate={noAnimate} aria-modal="true" role="dialog" aria-label={title}>
+  <div
+    class="frost"
+    class:visible={wallpaper.loaded}
+    style={wallpaper.src ? `background-image: url('${wallpaper.src}')` : ''}
+    aria-hidden="true"
+  ></div>
   <header class="titlebar" style={accentColor ? `--accent: ${accentColor}` : ''}>
     {#if onMenuClick}
       <button class="titlebar-btn menu" onclick={onMenuClick} aria-label="Open menu">
@@ -107,11 +114,8 @@
     overflow: hidden;
     border-radius: var(--window-corner);
 
-    background: var(--window-surface);
-    backdrop-filter: blur(var(--window-surface-blur)) saturate(170%);
-    -webkit-backdrop-filter: blur(var(--window-surface-blur)) saturate(170%);
+    background: var(--window-base);
     box-shadow:
-      inset 0 0 0 1px rgba(255, 255, 255, 0.55),
       0 0 0 1px rgba(0, 0, 0, 0.18),
       0 28px 80px rgba(0, 0, 0, 0.45);
     color: #12151c;
@@ -137,6 +141,45 @@
 
   @keyframes window-out {
     to { transform: scale(0.96) translateY(12px); opacity: 0; }
+  }
+
+  /* The frosted glass: a blurred copy of the wallpaper, lined up with the real
+     one behind the window, under a light tint. Drawn by the window itself
+     rather than with backdrop-filter, because a view transition animates a
+     picture of the window, and that picture would lose the blur. */
+  .frost {
+    position: absolute;
+    z-index: -1;
+    top: calc(var(--window-gap) * -1);
+    left: calc(var(--window-gap) * -1);
+    width: 100vw;
+    height: 100vh;
+    background-size: cover;
+    background-position: center;
+    /* Scaled up a little so the blur's soft edge stays out of view. */
+    transform: scale(1.12);
+    /* Lower contrast, then brighter: lifts the dark parts of a wallpaper, so
+       they read as tinted glass rather than grey smudges. */
+    filter: blur(var(--window-frost-blur)) contrast(60%) brightness(130%) saturate(240%);
+    opacity: 0;
+    transition: opacity 400ms ease-out;
+    pointer-events: none;
+  }
+
+  .frost.visible {
+    opacity: 1;
+  }
+
+  /* The tint. ::after, so it paints over .frost at the same z-index. */
+  .window::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    background: var(--window-surface);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.55);
+    pointer-events: none;
   }
 
   /* ── Title bar ────────────────────────────────────────────────────── */
@@ -218,6 +261,7 @@
 
   .body.no-scroll {
     overflow: hidden;
+    scrollbar-gutter: auto;
     padding-bottom: 0;
   }
 
@@ -226,7 +270,6 @@
   @media (max-width: 768px) {
     .window {
       box-shadow: none;
-      background: rgba(246, 247, 250, 0.96);
     }
 
     .titlebar {

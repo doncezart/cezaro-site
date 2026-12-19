@@ -251,7 +251,6 @@
     overflow: hidden;
     background: rgba(6, 9, 16, 0.5);
     backdrop-filter: blur(16px) saturate(130%);
-    -webkit-backdrop-filter: blur(16px) saturate(130%);
     animation: fade-in 200ms ease-out both;
   }
 
@@ -326,7 +325,6 @@
     border-radius: 50%;
     background: rgba(0, 0, 0, 0.55);
     backdrop-filter: blur(4px);
-    -webkit-backdrop-filter: blur(4px);
     color: #fff;
     border: none;
     cursor: pointer;

@@ -308,7 +308,7 @@
     </section>
 
     <!-- The open note (or a hint to pick one) -->
-    <main class="reader vt-content">
+    <main class="reader">
       {@render children()}
     </main>
   </div>

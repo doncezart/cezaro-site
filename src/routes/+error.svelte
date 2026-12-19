@@ -64,9 +64,8 @@
 		width: min(400px, 100%);
 		padding: 32px 30px 26px;
 		border-radius: 26px;
-		background: rgba(247, 248, 250, 0.9);
+		background: var(--window-surface);
 		backdrop-filter: blur(40px) saturate(170%);
-		-webkit-backdrop-filter: blur(40px) saturate(170%);
 		box-shadow:
 			inset 0 0 0 1px rgba(255, 255, 255, 0.55),
 			0 0 0 1px rgba(0, 0, 0, 0.18),

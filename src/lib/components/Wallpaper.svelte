@@ -1,6 +1,7 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import wallpapersRaw from '$lib/data/wallpapers.json';
+  import { wallpaper } from '$lib/stores/wallpaper.svelte';
 
   type WallpaperEntry = {
     src: string;
@@ -37,14 +38,16 @@
   }
 
   let wp = $state<WallpaperEntry>(pool[0]);
-  let loaded = $state(false);
 
   onMount(() => {
     wp = pickWallpaper();
     const img = new Image();
     img.src = wp.src;
     // Decoded before it is shown, so the fade-in never stutters on a decode.
-    img.decode().then(() => { loaded = true; }, () => {});
+    img.decode().then(() => {
+      wallpaper.src = wp.src;
+      wallpaper.loaded = true;
+    }, () => {});
   });
 </script>
 
@@ -55,7 +58,7 @@
 {#if wp.src}
   <div
     class="layer full"
-    class:visible={loaded}
+    class:visible={wallpaper.loaded}
     style="background-image: url('{wp.src}')"
     aria-hidden="true"
   ></div>
